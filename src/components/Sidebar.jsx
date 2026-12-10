@@ -12,31 +12,16 @@ import { useVersion } from '../version.js'
 import { useSwipeDismiss } from '../useSwipeDismiss.js'
 
 
-export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNavigate, onClose, drawerOpen }) {
+export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNavigate, onClose, open }) {
   const asideRef = useRef(null)
-  // On phones the sidebar is a drawer: swipe left to put it away.
+  // On phones the panel drops down from under the tabs; drag its handle up to put it away.
   useSwipeDismiss(asideRef, {
-    direction: 'left',
+    direction: 'up',
     onDismiss: onClose,
-    enabled: () => drawerOpen && matchMedia('(max-width: 900px)').matches,
+    enabled: (e) => open && matchMedia('(max-width: 900px)').matches && !!e.target.closest?.('.sheet-handle'),
   })
-  const tabs = [
-    ['books', 'Books'],
-    ['topics', 'Topics'],
-    ['xref', 'Cross-references'],
-    ['notes', 'Notes'],
-    ...(panel.query ? [['search', 'Search']] : []),
-  ]
   return (
-    <aside className="sidebar" aria-label="Study panel" ref={asideRef}>
-      <div className="tabs" role="tablist">
-        {tabs.map(([id, name]) => (
-          <button key={id} role="tab" aria-selected={panel.tab === id} className={panel.tab === id ? 'on' : ''} onClick={() => setPanel((p) => ({ ...p, tab: id }))}>
-            {name}
-          </button>
-        ))}
-        <button className="icon-btn close-btn" onClick={onClose} aria-label="Close study panel">✕</button>
-      </div>
+    <aside className="sidebar" aria-label="Study panel" ref={asideRef} aria-hidden={!open} inert={!open}>
       <div className="panel">
         {panel.tab === 'books' && <BooksPanel focus={focus} onNavigate={onNavigate} />}
         {panel.tab === 'notes' && <NotesPanel onOpen={onOpen} />}
@@ -48,6 +33,9 @@ export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNa
         )}
         {panel.tab === 'search' && <SearchPanel query={panel.query} onOpen={onOpen} />}
       </div>
+      <button className="sheet-handle" onClick={onClose} aria-label="Close panel">
+        <span />
+      </button>
     </aside>
   )
 }

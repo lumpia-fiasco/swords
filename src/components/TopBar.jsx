@@ -3,7 +3,7 @@ import { bookById } from '../books.js'
 import { parseTyped, label } from '../ref.js'
 import { matchTopics } from '../topics.js'
 
-export default function TopBar({ focus, onLookup, onOpenTopic, onToggleDrawer, onHome, version, onVersion }) {
+export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, onVersion, booksOpen, onBooks }) {
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
   const [showSuggest, setShowSuggest] = useState(false)
@@ -29,9 +29,6 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onToggleDrawer, o
 
   return (
     <header className="topbar">
-      <button className="icon-btn menu-btn" onClick={onToggleDrawer} aria-label="Books, topics and cross-references">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-      </button>
       <a className="brand" href="#/John.3" onClick={onHome} aria-label="Mantles home">
         <svg className="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {/* A flame: the fire of the Spirit. */}
@@ -40,6 +37,12 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onToggleDrawer, o
         </svg>
         <span>Mantles</span>
       </a>
+      <button className={`books-btn ${booksOpen ? 'on' : ''}`} onClick={onBooks} aria-expanded={booksOpen} aria-label="Books: choose a book and chapter">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 21h13" />
+        </svg>
+        <span>Books</span>
+      </button>
       {book?.translation ? (
         <span className="tag" title="1 Enoch is shown in R. H. Charles’s translation">Charles</span>
       ) : (

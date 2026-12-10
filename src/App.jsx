@@ -6,11 +6,15 @@ import Sidebar from './components/Sidebar.jsx'
 import Reader from './components/Reader.jsx'
 import NamePanel from './components/NamePanel.jsx'
 import PatternsPanel from './components/PatternsPanel.jsx'
+import TabBar from './components/TabBar.jsx'
 import { VersionContext, savedVersion } from './version.js'
 import { loadLastRead } from './lastRead.js'
 
 // With no verse in the URL, open on a chapter (no verse selected) and the topic list.
 const DEFAULT = { book: 'John', chapter: 3 }
+
+// Phones show the study panel as a drop-down sheet; wider screens as a column beside the text.
+const isPhone = () => matchMedia('(max-width: 900px)').matches
 
 function readHash() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''))
@@ -34,15 +38,19 @@ export default function App() {
   // A link to a specific verse opens straight to its cross-references.
   // The topic list by default; a verse in the URL opens straight to its cross-references.
   const [panel, setPanel] = useState({ tab: focus.verse ? 'xref' : 'topics', topicId: null, query: '' })
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  // Whether the study panel (Books, Topics, Cross-references, Notes) is showing. Open beside the
+  // text on wide screens; on phones it only opens when asked.
+  const [panelOpen, setPanelOpen] = useState(() => !isPhone())
+  const showPanel = useCallback((tab, extra = {}) => {
+    setPanel((p) => ({ ...p, tab, ...extra }))
+    setPanelOpen(true)
+  }, [])
   // Translation (NLT or KJV), remembered on this device.
   const [version, setVersionState] = useState(savedVersion)
   const setVersion = useCallback((v) => {
     setVersionState(v)
     try { localStorage.setItem('version', v) } catch {}
   }, [])
-  // Desktop: the hamburger collapses the sidebar instead of opening a drawer.
-  const [navCollapsed, setNavCollapsed] = useState(false)
   // Short windows show Patterns as a tray from the bottom.
   const [trayOpen, setTrayOpen] = useState(false)
   // Height the Patterns panel was dragged to (px), remembered between visits; null = default.
@@ -72,6 +80,7 @@ export default function App() {
       if (location.hash === ownHash.current || !ref.verse) return
       setSelected({ book: ref.book, chapter: ref.chapter, verse: ref.verse })
       setPanel((p) => ({ ...p, tab: 'xref' }))
+      if (!isPhone()) setPanelOpen(true)
     }
     addEventListener('hashchange', onHash)
     return () => removeEventListener('hashchange', onHash)
@@ -83,18 +92,28 @@ export default function App() {
     // A new object re-triggers scroll-to-verse even when the hash is unchanged.
     setFocus({ ...ref })
     if (ref.verse && showRefs) setSelected({ book: ref.book, chapter: ref.chapter, verse: ref.verse })
-    setDrawerOpen(false)
+    // On a phone, get the sheet out of the way so the passage is visible.
+    if (isPhone()) setPanelOpen(false)
   }, [])
 
   const closeNames = useCallback(() => setNameView(null), [])
 
   const selectVerse = useCallback((v) => {
     setSelected(v)
-    // Deselecting leaves the sidebar where it is.
-    if (!v) return
+    // Deselecting leaves the panel where it is. On wide screens the column follows the selection;
+    // on phones nothing pops open (the Cross-references tab shows a dot instead).
+    if (!v || isPhone()) return
     setPanel((p) => ({ ...p, tab: 'xref' }))
-    if (matchMedia('(max-width: 900px)').matches) setDrawerOpen(true)
   }, [])
+
+  // Tapping a tab shows it; tapping the tab that's already showing hides the panel.
+  const toggleTab = useCallback(
+    (tab) => {
+      if (panelOpen && panel.tab === tab) setPanelOpen(false)
+      else showPanel(tab)
+    },
+    [panelOpen, panel.tab, showPanel],
+  )
 
   const lookup = useCallback(
     (input) => {
@@ -107,35 +126,33 @@ export default function App() {
         return
       }
       const [topic] = matchTopics(q)
-      if (topic) {
-        setPanel({ tab: 'topics', topicId: topic.id, query: '' })
-        setDrawerOpen(true)
-        return
-      }
-      setPanel({ tab: 'search', topicId: panel.topicId, query: q })
-      setDrawerOpen(true)
+      if (topic) return showPanel('topics', { topicId: topic.id, query: '' })
+      showPanel('search', { query: q })
     },
-    [open, panel.topicId],
+    [open, showPanel],
   )
 
   return (
     <VersionContext.Provider value={version}>
     <div
-      className={`app ${drawerOpen ? 'drawer-open' : ''} ${nameView ? 'names-open' : ''} ${navCollapsed ? 'nav-collapsed' : ''} ${trayOpen ? 'tray-open' : ''} ${resizing ? 'resizing' : ''}`}
+      className={`app ${panelOpen ? 'panel-open' : ''} ${nameView ? 'names-open' : ''} ${trayOpen ? 'tray-open' : ''} ${resizing ? 'resizing' : ''}`}
       style={patHeight ? { '--pat-open-h': `${patHeight}px` } : undefined}
     >
       <TopBar
         focus={focus}
         onLookup={lookup}
-        onOpenTopic={(id) => { setPanel({ tab: 'topics', topicId: id, query: '' }); setDrawerOpen(true) }}
-        onToggleDrawer={() => {
-          if (matchMedia('(max-width: 900px)').matches) setDrawerOpen((o) => !o)
-          else setNavCollapsed((c) => !c)
+        onOpenTopic={(id) => showPanel('topics', { topicId: id, query: '' })}
+        onHome={() => {
+          setSelected(null)
+          setPanel({ tab: 'topics', topicId: null, query: '' })
+          setPanelOpen(!isPhone())
         }}
-        onHome={() => { setSelected(null); setPanel({ tab: 'topics', topicId: null, query: '' }) }}
         version={version}
         onVersion={setVersion}
+        booksOpen={panelOpen && panel.tab === 'books'}
+        onBooks={() => toggleTab('books')}
       />
+      <TabBar panel={panel} open={panelOpen} refsWaiting={!!selected} onTab={toggleTab} />
       <div className="workspace">
         <Sidebar
           panel={panel}
@@ -144,10 +161,10 @@ export default function App() {
           focus={focus}
           onOpen={open}
           onNavigate={(ref) => open(ref, { showRefs: false })}
-          onClose={() => setDrawerOpen(false)}
-          drawerOpen={drawerOpen}
+          onClose={() => setPanelOpen(false)}
+          open={panelOpen}
         />
-        <div className="scrim" onClick={() => setDrawerOpen(false)} />
+        <div className="scrim" onClick={() => setPanelOpen(false)} />
         <Reader
           focus={focus}
           onSelectVerse={selectVerse}

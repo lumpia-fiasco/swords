@@ -23,6 +23,9 @@
   --display: 'Cal Sans', var(--sans);
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --topbar: 60px;
+  --tabbar: 44px;
+  /* Everything above the reading area: the header and the study tabs. */
+  --chrome: calc(var(--topbar) + var(--tabbar));
   --sidebar: 400px;
   --names: 380px;
   /* One motion for every panel (sidebar, names, patterns). */
@@ -49,17 +52,17 @@ button { cursor: pointer; }
 .muted { color: var(--ink-3); }
 
 /* ---------- Layout ---------- */
-/* Top bar, then sidebar | reader | names, then Patterns across the full width. */
+/* Top bar, the study tabs, then sidebar | reader | names, then Patterns across the full width. */
 .app {
   /* Patterns: a 52px bar when collapsed (the default), a third of the window when open. */
   --pat-h: 52px;
   height: 100%;
   display: grid;
-  grid-template-rows: var(--topbar) minmax(0, 1fr) var(--pat-h);
+  grid-template-rows: var(--topbar) var(--tabbar) minmax(0, 1fr) var(--pat-h);
   grid-template-columns: minmax(0, 1fr);
   transition: grid-template-rows var(--panel-dur) var(--panel-ease);
 }
-.app.tray-open { --pat-h: min(var(--pat-open-h, 33vh), calc(100vh - var(--topbar) - 72px)); }
+.app.tray-open { --pat-h: min(var(--pat-open-h, 33vh), calc(100vh - var(--chrome) - 72px)); }
 .app.resizing { transition: none; user-select: none; cursor: ns-resize; }
 .workspace { display: flex; min-height: 0; min-width: 0; position: relative; }
 .sidebar { width: var(--sidebar); flex: none; }
@@ -74,13 +77,13 @@ button { cursor: pointer; }
 }
 .sidebar > *, .name-panel-inner { transition: opacity 0.2s ease, translate var(--panel-dur) var(--panel-ease); }
 .sidebar > * { min-width: var(--sidebar); }
-.app.nav-collapsed .sidebar, .name-panel:not(.open) {
+.app:not(.panel-open) .sidebar, .name-panel:not(.open) {
   width: 0;
   box-shadow: none;
   visibility: hidden;
   transition: width var(--panel-dur) var(--panel-ease), box-shadow var(--panel-dur) var(--panel-ease), visibility 0s linear var(--panel-dur);
 }
-.app.nav-collapsed .sidebar > * { opacity: 0; translate: -16px 0; }
+.app:not(.panel-open) .sidebar > * { opacity: 0; translate: -16px 0; }
 .name-panel:not(.open) .name-panel-inner { opacity: 0; translate: 16px 0; }
 .scrim { display: none; }
 
@@ -91,7 +94,6 @@ button { cursor: pointer; }
   gap: 16px;
   padding: 0 20px;
   background: var(--surface);
-  box-shadow: var(--shadow-1);
   position: relative;
   z-index: 20;
 }
@@ -151,7 +153,52 @@ button { cursor: pointer; }
   color: var(--ink-2);
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
-.close-btn { display: none; }
+.books-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: box-shadow 0.15s, color 0.15s, background 0.15s;
+}
+.books-btn:hover { box-shadow: var(--shadow-2); color: var(--ink); }
+.books-btn.on { background: var(--accent); color: #fff; }
+
+/* ---------- Study tabs ---------- */
+.tabbar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  position: relative;
+  z-index: 19;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar [role='tab'] {
+  position: relative;
+  flex: none;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-3);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tabbar [role='tab']:hover { color: var(--ink); }
+.tabbar [role='tab'].on { color: var(--accent-ink); border-bottom-color: var(--accent); }
+.tab-dot { position: absolute; top: 10px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 .search { position: relative; flex: 1; max-width: 560px; }
 .search-icon { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--ink-3); pointer-events: none; }
@@ -224,24 +271,7 @@ button { cursor: pointer; }
   position: relative;
   z-index: 10;
 }
-.tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 12px 0;
-  flex-shrink: 0;
-}
-.tabs [role='tab'] {
-  padding: 10px 10px 11px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--ink-3);
-  font-weight: 500;
-}
-.tabs [role='tab']:hover { color: var(--ink); }
-.tabs [role='tab'].on { color: var(--accent-ink); border-bottom-color: var(--accent); }
-.close-btn { margin-left: auto; }
+.sheet-handle { display: none; }
 
 .panel { flex: 1; overflow-y: auto; padding: 18px 16px 40px; scrollbar-gutter: stable; overscroll-behavior: contain; }
 .panel-title { font-family: var(--display); font-size: 25px; font-weight: 400; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
@@ -769,7 +799,7 @@ button { cursor: pointer; }
   /* Narrower windows: the name panel slides over the text from the right. */
   .name-panel, .name-panel:not(.open) {
     position: fixed;
-    inset: var(--topbar) 0 var(--pat-h) auto;
+    inset: var(--chrome) 0 var(--pat-h) auto;
     width: min(var(--names), 92vw);
     z-index: 40;
   }
@@ -944,7 +974,7 @@ button { cursor: pointer; }
 
 /* Short windows: Patterns becomes a tray that slides up from the bottom. */
 @media (max-height: 767px) {
-  .app, .app.tray-open { --pat-h: 52px; grid-template-rows: var(--topbar) minmax(0, 1fr); }
+  .app, .app.tray-open { --pat-h: 52px; grid-template-rows: var(--topbar) var(--tabbar) minmax(0, 1fr); }
   .workspace { margin-bottom: var(--pat-h); }
   .patterns {
     position: fixed;
@@ -957,7 +987,7 @@ button { cursor: pointer; }
     transition: height var(--panel-dur) var(--panel-ease);
     overflow: hidden;
   }
-  .app.tray-open .patterns { height: min(var(--pat-open-h, 78vh), calc(100vh - var(--topbar) - 12px)); }
+  .app.tray-open .patterns { height: min(var(--pat-open-h, 78vh), calc(100vh - var(--chrome) - 12px)); }
   .app.resizing .patterns { transition: none; }
   .app.tray-open .pat-sub.docked { display: none; }
 }
@@ -980,31 +1010,51 @@ button { cursor: pointer; }
 @media (max-width: 900px) {
   .topbar { gap: 8px; padding: 0 12px; flex-wrap: nowrap; }
   .brand span:not(.tag), .brand .tag { display: none; }
-  .close-btn { display: grid; }
-  /* Phones: the sidebar is a drawer; the desktop collapse doesn't apply. */
-  .sidebar, .app.nav-collapsed .sidebar {
+  .books-btn { padding: 0 10px; }
+  /* Phones: the study panel is a sheet that drops down from under the tabs, over the text. */
+  .sidebar, .app:not(.panel-open) .sidebar {
     position: fixed;
-    inset: var(--topbar) auto var(--pat-h) 0;
-    width: min(420px, 92vw);
-    z-index: 30;
-    translate: -100% 0;
+    top: var(--chrome);
+    left: 0;
+    right: 0;
+    width: auto;
+    height: min(74vh, calc(100dvh - var(--chrome) - var(--pat-h) - 12px));
+    z-index: 18;
+    border-radius: 0 0 18px 18px;
+    translate: 0 0;
     visibility: visible;
-    transition: translate var(--panel-dur) var(--panel-ease), box-shadow var(--panel-dur) var(--panel-ease);
-    box-shadow: none;
+    box-shadow: var(--shadow-3);
+    transition: translate var(--panel-dur) var(--panel-ease), box-shadow var(--panel-dur) var(--panel-ease), visibility 0s;
   }
-  .sidebar > *, .app.nav-collapsed .sidebar > * { min-width: 0; opacity: 1; translate: 0 0; }
-  .drawer-open .sidebar, .app.drawer-open.nav-collapsed .sidebar { translate: 0 0; box-shadow: var(--shadow-3); }
+  .app:not(.panel-open) .sidebar {
+    translate: 0 calc(-100% - 12px);
+    box-shadow: none;
+    visibility: hidden;
+    transition: translate var(--panel-dur) var(--panel-ease), box-shadow var(--panel-dur) var(--panel-ease), visibility 0s linear var(--panel-dur);
+  }
+  .sidebar > *, .app:not(.panel-open) .sidebar > * { min-width: 0; opacity: 1; translate: 0 0; }
+  /* Grab handle along the bottom edge: tap or drag up to close. */
+  .sheet-handle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 26px;
+    border: 0;
+    background: none;
+    touch-action: none;
+  }
+  .sheet-handle span { width: 40px; height: 4px; border-radius: 99px; background: var(--line); }
   .scrim {
     display: block;
     position: fixed;
-    inset: var(--topbar) 0 var(--pat-h) 0;
+    inset: var(--chrome) 0 var(--pat-h) 0;
     background: rgb(20 20 16 / 0.18);
-    z-index: 25;
+    z-index: 17;
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--panel-dur) var(--panel-ease);
   }
-  .drawer-open .scrim { opacity: 1; pointer-events: auto; }
+  .panel-open .scrim { opacity: 1; pointer-events: auto; }
   .page { padding: 28px 16px 64px; }
   .chapter-head h1 { font-size: 32px; }
   .text { font-size: 18px; }
