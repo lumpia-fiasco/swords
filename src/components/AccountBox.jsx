@@ -63,7 +63,7 @@ export default function AccountBox() {
     <section className="account">
       <p className="account-title">Sync across your devices</p>
       <p className="account-sub">
-        Sign in with your email to keep your highlights and notes on every device. No password: we email you a 6-digit code.
+        Sign in with your email to keep your highlights and notes on every device. No password: we email you a sign-in link.
       </p>
       {step === 'email' ? (
         <form
@@ -86,7 +86,7 @@ export default function AccountBox() {
             onChange={(e) => setEmail(e.target.value)}
             aria-label="Email address"
           />
-          <button className="selbar-btn primary" disabled={busy || !email.trim()}>{busy ? 'Sending…' : 'Email me a code'}</button>
+          <button className="selbar-btn primary" disabled={busy || !email.trim()}>{busy ? 'Sending…' : 'Email me a link'}</button>
         </form>
       ) : (
         <form
@@ -102,7 +102,7 @@ export default function AccountBox() {
             inputMode="numeric"
             pattern="[0-9]*"
             maxLength={8}
-            placeholder="6-digit code"
+            placeholder="Code from the email"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             aria-label={`Code sent to ${email}`}
@@ -113,7 +113,11 @@ export default function AccountBox() {
           </button>
         </form>
       )}
-      {step === 'code' && !error && <p className="account-hint">Check {email} for your code. It can take a minute to arrive.</p>}
+      {step === 'code' && !error && (
+        <p className="account-hint">
+          Check {email} (it can take a minute). Open the link on this device in this browser, or type the code here if the email has one.
+        </p>
+      )}
       {error && <p className="account-error">{error}</p>}
       <p className="account-fine">
         Your highlights and notes are private to your account. <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy</a>

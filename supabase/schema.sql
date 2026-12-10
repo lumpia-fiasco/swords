@@ -38,3 +38,8 @@ create policy "own notes" on public.notes
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- Newer projects don't grant table access automatically. Signed-in people get access here;
+-- the policies above still limit them to their own rows. Signed-out visitors get none.
+grant select, insert, update, delete on public.highlights, public.notes to authenticated;
+revoke all on public.highlights, public.notes from anon;
