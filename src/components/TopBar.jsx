@@ -21,6 +21,8 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, 
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
   const [showSuggest, setShowSuggest] = useState(false)
+  // Phones: search is an icon that opens the field across the header.
+  const [searching, setSearching] = useState(false)
   const inputRef = useRef(null)
   const book = bookById[focus.book]
 
@@ -30,19 +32,23 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, 
     const ref = parseTyped(q)
     if (ref) out.push({ kind: 'ref', label: label(ref), run: () => onLookup(q) })
     for (const t of matchTopics(q).slice(0, 4)) out.push({ kind: 'topic', label: t.title, run: () => onOpenTopic(t.id) })
-    if (!ref) out.push({ kind: 'search', label: `Search NLT for “${q.trim()}”`, run: () => onLookup(q) })
+    if (!ref) out.push({ kind: 'search', label: `Search ${version} for “${q.trim()}”`, run: () => onLookup(q) })
     return out
-  }, [q, onLookup, onOpenTopic])
+  }, [q, onLookup, onOpenTopic, version])
 
-  const run = (s) => {
-    s.run()
+  const closeSearch = () => {
     setQ('')
     setShowSuggest(false)
+    setSearching(false)
     inputRef.current?.blur()
+  }
+  const run = (s) => {
+    s.run()
+    closeSearch()
   }
 
   return (
-    <header className="topbar">
+    <header className={`topbar ${searching ? 'searching' : ''}`}>
       <a className="brand" href="#/John.3" onClick={onHome} aria-label="Mantles home">
         <svg className="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {/* A flame: the fire of the Spirit. */}
@@ -83,7 +89,7 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, 
         onSubmit={(e) => {
           e.preventDefault()
           if (active >= 0 && suggestions[active]) run(suggestions[active])
-          else if (q.trim()) { onLookup(q); setQ(''); setShowSuggest(false); inputRef.current?.blur() }
+          else if (q.trim()) { onLookup(q); closeSearch() }
         }}
       >
         <svg className="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -96,7 +102,7 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, 
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, suggestions.length - 1)) }
             if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, -1)) }
-            if (e.key === 'Escape') { setShowSuggest(false); e.currentTarget.blur() }
+            if (e.key === 'Escape') closeSearch()
           }}
           placeholder="John 3:16, “healing”, or any word…"
           aria-label="Look up a verse, topic or word"
@@ -115,7 +121,20 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, 
             ))}
           </ul>
         )}
+        <button type="button" className="search-cancel" onClick={closeSearch}>Cancel</button>
       </form>
+      <button
+        type="button"
+        className="icon-btn search-toggle"
+        aria-label="Search"
+        onClick={() => {
+          setSearching(true)
+          // Focus inside the tap so phones open the keyboard.
+          requestAnimationFrame(() => inputRef.current?.focus())
+        }}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </button>
 
     </header>
   )

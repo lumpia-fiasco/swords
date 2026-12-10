@@ -204,6 +204,7 @@ button { cursor: pointer; }
 .tab-dot { position: absolute; top: 10px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 .search { position: relative; flex: 1; max-width: 560px; }
+.search-toggle, .search-cancel { display: none; }
 .search-icon { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--ink-3); pointer-events: none; }
 .search input {
   width: 100%;
@@ -1014,6 +1015,33 @@ button { cursor: pointer; }
   .topbar { gap: 8px; padding: 0 12px; flex-wrap: nowrap; }
   .brand span:not(.tag), .brand .tag { display: none; }
   .books-btn { padding: 0 8px 0 10px; }
+  /* Search is an icon at the right; tapping it opens the field across the header. */
+  .search-toggle { display: grid; margin-left: auto; }
+  .search { display: none; }
+  .topbar.searching .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    padding: 0 12px;
+    background: var(--surface);
+    z-index: 2;
+    animation: fade-in 0.15s ease;
+  }
+  .topbar.searching .search-icon { left: 24px; }
+  .topbar.searching .search input { flex: 1; }
+  .search-cancel {
+    display: block;
+    flex: none;
+    border: 0;
+    background: none;
+    padding: 8px 4px;
+    font-weight: 500;
+    color: var(--accent-ink);
+  }
+  .topbar.searching .suggest { left: 12px; right: 12px; }
   .books-full { display: none; }
   .books-short { display: inline; }
   /* Phones: the study panel is a sheet that drops down from under the tabs, over the text. */
