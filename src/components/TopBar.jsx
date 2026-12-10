@@ -3,6 +3,20 @@ import { bookById } from '../books.js'
 import { parseTyped, label } from '../ref.js'
 import { matchTopics } from '../topics.js'
 
+// Short book names for narrow headers: "1 Corinthians" → "1 Cor", "Psalms" → "Ps".
+const SHORT = {
+  Genesis: 'Gen', Exodus: 'Exod', Leviticus: 'Lev', Numbers: 'Num', Deuteronomy: 'Deut', Joshua: 'Josh',
+  Judges: 'Judg', '1 Samuel': '1 Sam', '2 Samuel': '2 Sam', '1 Kings': '1 Kgs', '2 Kings': '2 Kgs',
+  '1 Chronicles': '1 Chr', '2 Chronicles': '2 Chr', Nehemiah: 'Neh', Esther: 'Esth', Psalms: 'Ps',
+  Proverbs: 'Prov', Ecclesiastes: 'Eccl', 'Song of Songs': 'Song', Isaiah: 'Isa', Jeremiah: 'Jer',
+  Lamentations: 'Lam', Ezekiel: 'Ezek', Daniel: 'Dan', Obadiah: 'Obad', Habakkuk: 'Hab', Zephaniah: 'Zeph',
+  Zechariah: 'Zech', Malachi: 'Mal', Matthew: 'Matt', '1 Corinthians': '1 Cor', '2 Corinthians': '2 Cor',
+  Galatians: 'Gal', Ephesians: 'Eph', Philippians: 'Phil', Colossians: 'Col', '1 Thessalonians': '1 Thess',
+  '2 Thessalonians': '2 Thess', '1 Timothy': '1 Tim', '2 Timothy': '2 Tim', Philemon: 'Phlm', Hebrews: 'Heb',
+  Revelation: 'Rev',
+}
+const shortName = (book) => (book ? SHORT[book.name] ?? book.name : 'Books')
+
 export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, onVersion, booksOpen, onBooks }) {
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
@@ -37,11 +51,19 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, 
         </svg>
         <span>Mantles</span>
       </a>
-      <button className={`books-btn ${booksOpen ? 'on' : ''}`} onClick={onBooks} aria-expanded={booksOpen} aria-label="Books: choose a book and chapter">
+      <button
+        className={`books-btn ${booksOpen ? 'on' : ''}`}
+        onClick={onBooks}
+        aria-expanded={booksOpen}
+        aria-label={`${book?.name ?? 'Books'} ${focus.chapter}: choose a book and chapter`}
+      >
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 21h13" />
         </svg>
-        <span>Books</span>
+        {/* The chapter being read; the full name on wide screens, a short form on phones. */}
+        <span className="books-full">{book?.name} {focus.chapter}</span>
+        <span className="books-short">{shortName(book)} {focus.chapter}</span>
+        <svg className="books-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {book?.translation ? (
         <span className="tag" title="1 Enoch is shown in R. H. Charles’s translation">Charles</span>

@@ -168,6 +168,9 @@ button { cursor: pointer; }
   color: var(--ink-2);
   transition: box-shadow 0.15s, color 0.15s, background 0.15s;
 }
+.books-btn span { white-space: nowrap; }
+.books-short { display: none; }
+.books-caret { opacity: 0.6; margin-left: -1px; }
 .books-btn:hover { box-shadow: var(--shadow-2); color: var(--ink); }
 .books-btn.on { background: var(--accent); color: #fff; }
 
@@ -1010,7 +1013,9 @@ button { cursor: pointer; }
 @media (max-width: 900px) {
   .topbar { gap: 8px; padding: 0 12px; flex-wrap: nowrap; }
   .brand span:not(.tag), .brand .tag { display: none; }
-  .books-btn { padding: 0 10px; }
+  .books-btn { padding: 0 8px 0 10px; }
+  .books-full { display: none; }
+  .books-short { display: inline; }
   /* Phones: the study panel is a sheet that drops down from under the tabs, over the text. */
   .sidebar, .app:not(.panel-open) .sidebar {
     position: fixed;
