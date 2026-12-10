@@ -687,6 +687,37 @@ button { cursor: pointer; }
 .note-hint { flex: 1; font-size: 12.5px; color: var(--ink-3); }
 .note-delete { border: 0; background: none; padding: 8px; color: var(--jesus); font-weight: 500; }
 
+.account {
+  margin: 4px 0 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.account.signed-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.account-title { margin: 0 0 3px; font-weight: 600; }
+.account-sub { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.account-actions { display: flex; gap: 6px; }
+.account-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.account-form input {
+  flex: 1;
+  min-width: 160px;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-in);
+  font-size: 16px; /* 16px stops iPhone zooming in on focus */
+  outline: none;
+}
+.account-form input:focus { box-shadow: var(--shadow-2); }
+.account-form .selbar-btn.primary:disabled { opacity: 0.5; }
+.account-link { flex-basis: 100%; text-align: left; border: 0; background: none; padding: 2px 0; font-size: 13px; color: var(--ink-3); }
+.account-hint { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.account-error { margin: 8px 0 0; font-size: 13px; color: var(--jesus); }
+.account-fine { margin: 10px 0 0; font-size: 12px; color: var(--ink-3); }
+.account-fine a { color: inherit; }
 .notes-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .notes-tools .chip:disabled { opacity: 0.45; cursor: default; }
 .notes-message { margin: 6px 0 0; font-size: 13px; color: var(--accent-ink); }

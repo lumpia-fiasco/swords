@@ -3,6 +3,8 @@ import { allMarks, exportMarks, importMarks, useMarks } from '../marks.js'
 import { parseOsis } from '../ref.js'
 import VerseCard from './VerseCard.jsx'
 import { usePassages } from '../usePassages.js'
+import AccountBox from './AccountBox.jsx'
+import { useAccount } from '../account.js'
 
 const FILTERS = [
   ['all', 'All'],
@@ -13,6 +15,7 @@ const FILTERS = [
 // Everything highlighted or noted on this device, in Bible order.
 export default function NotesPanel({ onOpen }) {
   const marks = useMarks()
+  const account = useAccount()
   const [filter, setFilter] = useState('all')
   const [message, setMessage] = useState(null)
   const fileRef = useRef(null)
@@ -42,10 +45,13 @@ export default function NotesPanel({ onOpen }) {
   return (
     <div className="notes">
       <h2 className="panel-title">Your notes</h2>
-      <p className="panel-intro">
-        Highlights and notes are saved only on this device. Export a backup now and then. On iPhone, add Mantles to your
-        home screen so Safari doesn’t clear them after a week away.
-      </p>
+      <AccountBox />
+      {account.status !== 'signed-in' && (
+        <p className="panel-intro">
+          Highlights and notes are saved on this device. Export a backup now and then. On iPhone, add Mantles to your home
+          screen so Safari doesn’t clear them after a week away.
+        </p>
+      )}
       <div className="notes-tools">
         <button className="chip" onClick={download} disabled={!total}>Export backup</button>
         <button className="chip" onClick={() => fileRef.current?.click()}>Import backup</button>
