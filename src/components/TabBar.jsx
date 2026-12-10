@@ -1,6 +1,7 @@
 // The study tabs under the header. Tapping a tab shows its panel; tapping the open tab hides it.
 const TABS = [
   ['topics', 'Topics'],
+  ['patterns', 'Patterns'],
   ['xref', 'Cross-references'],
   ['notes', 'Notes'],
 ]

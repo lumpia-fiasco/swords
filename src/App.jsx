@@ -5,7 +5,6 @@ import TopBar from './components/TopBar.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import Reader from './components/Reader.jsx'
 import NamePanel from './components/NamePanel.jsx'
-import PatternsPanel from './components/PatternsPanel.jsx'
 import TabBar from './components/TabBar.jsx'
 import { VersionContext, savedVersion } from './version.js'
 import { loadLastRead } from './lastRead.js'
@@ -38,7 +37,7 @@ export default function App() {
   // A link to a specific verse opens straight to its cross-references.
   // The topic list by default; a verse in the URL opens straight to its cross-references.
   const [panel, setPanel] = useState({ tab: focus.verse ? 'xref' : 'topics', topicId: null, query: '' })
-  // Whether the study panel (Books, Topics, Cross-references, Notes) is showing. Open beside the
+  // Whether the study panel (Books, Topics, Patterns, Cross-references, Notes) is showing. Open beside the
   // text on wide screens; on phones it only opens when asked.
   const [panelOpen, setPanelOpen] = useState(() => !isPhone())
   const showPanel = useCallback((tab, extra = {}) => {
@@ -50,23 +49,6 @@ export default function App() {
   const setVersion = useCallback((v) => {
     setVersionState(v)
     try { localStorage.setItem('version', v) } catch {}
-  }, [])
-  // Short windows show Patterns as a tray from the bottom.
-  const [trayOpen, setTrayOpen] = useState(false)
-  // Height the Patterns panel was dragged to (px), remembered between visits; null = default.
-  const [patHeight, setPatHeight] = useState(() => {
-    try {
-      return +localStorage.getItem('patternsHeight') || null
-    } catch {
-      return null
-    }
-  })
-  const [resizing, setResizing] = useState(false)
-  const savePatHeight = useCallback((h) => {
-    setPatHeight(h)
-    try {
-      h ? localStorage.setItem('patternsHeight', String(Math.round(h))) : localStorage.removeItem('patternsHeight')
-    } catch {}
   }, [])
   // Name tapped in the reader: { ids, nt } shown in the right panel.
   const [nameView, setNameView] = useState(null)
@@ -134,10 +116,7 @@ export default function App() {
 
   return (
     <VersionContext.Provider value={version}>
-    <div
-      className={`app ${panelOpen ? 'panel-open' : ''} ${nameView ? 'names-open' : ''} ${trayOpen ? 'tray-open' : ''} ${resizing ? 'resizing' : ''}`}
-      style={patHeight ? { '--pat-open-h': `${patHeight}px` } : undefined}
-    >
+    <div className={`app ${panelOpen ? 'panel-open' : ''} ${nameView ? 'names-open' : ''}`}>
       <TopBar
         focus={focus}
         onLookup={lookup}
@@ -174,19 +153,6 @@ export default function App() {
         />
         <NamePanel view={nameView} onClose={closeNames} onOpen={(ref) => open(ref)} />
       </div>
-      <PatternsPanel
-        focus={focus}
-        trayOpen={trayOpen}
-        onToggleTray={setTrayOpen}
-        onResize={setPatHeight}
-        onResizeEnd={savePatHeight}
-        onResizing={setResizing}
-        onOpen={(ref) => {
-          open(ref)
-          // In tray mode, get out of the way so the passage is visible.
-          if (matchMedia('(max-height: 767px)').matches) setTrayOpen(false)
-        }}
-      />
     </div>
     </VersionContext.Provider>
   )

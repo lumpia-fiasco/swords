@@ -28,7 +28,7 @@
   --chrome: calc(var(--topbar) + var(--tabbar));
   --sidebar: 400px;
   --names: 380px;
-  /* One motion for every panel (sidebar, names, patterns). */
+  /* One motion for every panel (study panel, names). */
   --panel-dur: 0.28s;
   --panel-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --hebrew: 'Noto Serif Hebrew', 'SBL Hebrew', 'Times New Roman', serif;
@@ -52,18 +52,13 @@ button { cursor: pointer; }
 .muted { color: var(--ink-3); }
 
 /* ---------- Layout ---------- */
-/* Top bar, the study tabs, then sidebar | reader | names, then Patterns across the full width. */
+/* Top bar, the study tabs, then sidebar | reader | names. */
 .app {
-  /* Patterns: a 52px bar when collapsed (the default), a third of the window when open. */
-  --pat-h: 52px;
   height: 100%;
   display: grid;
-  grid-template-rows: var(--topbar) var(--tabbar) minmax(0, 1fr) var(--pat-h);
+  grid-template-rows: var(--topbar) var(--tabbar) minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
-  transition: grid-template-rows var(--panel-dur) var(--panel-ease);
 }
-.app.tray-open { --pat-h: min(var(--pat-open-h, 33vh), calc(100vh - var(--chrome) - 72px)); }
-.app.resizing { transition: none; user-select: none; cursor: ns-resize; }
 .workspace { display: flex; min-height: 0; min-width: 0; position: relative; }
 .sidebar { width: var(--sidebar); flex: none; }
 .reader { flex: 1; min-width: 0; }
@@ -834,7 +829,7 @@ button { cursor: pointer; }
   /* Narrower windows: the name panel slides over the text from the right. */
   .name-panel, .name-panel:not(.open) {
     position: fixed;
-    inset: var(--chrome) 0 var(--pat-h) auto;
+    inset: var(--chrome) 0 0 auto;
     width: min(var(--names), 92vw);
     z-index: 40;
   }
@@ -885,111 +880,57 @@ button { cursor: pointer; }
 .ch-btn:hover { box-shadow: var(--shadow-2); translate: 0 -1px; color: var(--accent-ink); }
 .ch-btn.on { background: var(--accent); color: #fff; }
 
-/* ---------- Patterns ---------- */
-.patterns {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
+/* ---------- Patterns (a study-panel tab) ---------- */
+.pat-search {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
   background: var(--surface);
-  box-shadow: 0 -1px 2px rgb(20 20 16 / 0.05), 0 -10px 28px rgb(20 20 16 / 0.08);
-  position: relative;
-  z-index: 15;
+  box-shadow: var(--shadow-1);
+  outline: none;
 }
-.pat-resizer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 12px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  cursor: ns-resize;
-  touch-action: none;
-}
-.pat-grip { width: 40px; height: 4px; border-radius: 99px; background: var(--line); transition: background 0.15s, width 0.15s; }
-.pat-resizer:hover .pat-grip, .pat-resizer:focus-visible .pat-grip, .app.resizing .pat-grip { background: var(--accent); width: 56px; }
-.pat-resizer:focus-visible { outline: none; }
-.pat-head { display: flex; align-items: center; gap: 14px; padding: 10px 16px 8px; flex: none; min-width: 0; }
-.pat-handle { display: flex; align-items: baseline; gap: 10px; flex: 1; padding: 4px 0; border: 0; background: none; cursor: pointer; text-align: left; min-width: 0; }
-.app.tray-open .pat-handle { flex: none; }
-.pat-title { font-family: var(--display); font-size: 19px; color: var(--ink); }
-.pat-sub { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Collapsed: show what's selected. Open: a fixed subtitle, plus the filters and search. */
-.pat-sub.docked, .app.tray-open .pat-sub.tray { display: none; }
-.app.tray-open .pat-sub.docked { display: block; }
-.app:not(.tray-open) .pat-groups, .app:not(.tray-open) .pat-search { display: none; }
-.pat-chevron { color: var(--ink-3); transition: rotate 0.2s; align-self: center; flex: none; }
-.app.tray-open .pat-chevron { rotate: 180deg; }
-.pat-handle:hover .pat-chevron, .pat-handle:hover .pat-title { color: var(--accent-ink); }
-.pat-groups {
-  display: flex;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 4px 2px 6px;
-  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-}
-.pat-groups::-webkit-scrollbar { display: none; }
+.pat-search:focus { box-shadow: var(--shadow-2); }
+.pat-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
 .pat-group {
-  flex: none;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border: 0;
   border-radius: 99px;
   background: var(--surface);
   box-shadow: var(--shadow-1);
   font-size: 13px;
-  font-weight: 500;
   color: var(--ink-2);
-  white-space: nowrap;
+  transition: box-shadow 0.15s, color 0.15s;
 }
 .pat-group:hover { color: var(--ink); box-shadow: var(--shadow-2); }
 .pat-group.on { background: var(--accent); color: #fff; }
-.pat-search {
-  flex: none;
-  width: 200px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--surface);
-  box-shadow: var(--shadow-in);
-  font-size: 13.5px;
-  outline: none;
-}
-.pat-search:focus { box-shadow: var(--shadow-2); }
-.pat-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
-.pat-list { position: relative; overflow-y: auto; padding: 4px 10px 16px 14px; display: flex; flex-direction: column; gap: 4px; overscroll-behavior: contain; }
+.pat-list { display: flex; flex-direction: column; gap: 4px; }
 .pat-empty { padding: 8px; }
 .pat-item {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 8px 10px;
+  padding: 9px 12px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   text-align: left;
+  scroll-margin: 12px;
 }
 .pat-item:hover { background: var(--surface-2); }
 .pat-item.on { background: var(--surface); box-shadow: var(--shadow-2); }
 .pat-a { font-size: 14px; font-weight: 500; color: var(--ink); }
 .pat-b { font-size: 13px; color: var(--accent-ink); }
 .pat-b::before { content: '→ '; color: var(--ink-3); }
-.pat-detail { overflow-y: auto; padding: 4px 24px 20px 14px; overscroll-behavior: contain; }
-.pat-back { display: none; }
-.pat-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.2; }
+.pat-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.2; }
 .pat-arrow { color: var(--ink-3); }
 .pat-fulfilled { color: var(--accent-ink); }
-.pat-summary { max-width: 78ch; margin: 0 0 12px; font-family: var(--serif); font-size: 15.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
-.pat-row { display: grid; grid-template-columns: minmax(180px, 1.15fr) 1fr 1fr; gap: 14px; padding: 8px 0; align-items: start; box-shadow: 0 -1px 0 var(--surface-2); }
-.pat-row-head { box-shadow: none; padding: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.pat-point { font-size: 14px; line-height: 1.4; color: var(--ink); padding-top: 3px; }
-.pat-refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pat-summary { margin: 0 0 14px; font-family: var(--serif); font-size: 15.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.pat-row { display: grid; gap: 6px; padding: 12px 0; box-shadow: 0 -1px 0 var(--surface-2); }
+.pat-point { font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink); }
+.pat-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pat-refs::before { content: attr(data-label); width: 82px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
 .pat-ref {
   padding: 4px 10px;
   border: 0;
@@ -1006,40 +947,6 @@ button { cursor: pointer; }
 .pat-refs.fulfilled .pat-ref { color: var(--accent-ink); }
 .pat-ref:hover { box-shadow: var(--shadow-2); translate: 0 -1px; }
 .pat-ref.on, .pat-refs.fulfilled .pat-ref.on { background: var(--accent); color: #fff; }
-
-/* Short windows: Patterns becomes a tray that slides up from the bottom. */
-@media (max-height: 767px) {
-  .app, .app.tray-open { --pat-h: 52px; grid-template-rows: var(--topbar) var(--tabbar) minmax(0, 1fr); }
-  .workspace { margin-bottom: var(--pat-h); }
-  .patterns {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: var(--pat-h);
-    z-index: 45;
-    border-radius: 16px 16px 0 0;
-    transition: height var(--panel-dur) var(--panel-ease);
-    overflow: hidden;
-  }
-  .app.tray-open .patterns { height: min(var(--pat-open-h, 78vh), calc(100vh - var(--chrome) - 12px)); }
-  .app.resizing .patterns { transition: none; }
-  .app.tray-open .pat-sub.docked { display: none; }
-}
-
-/* Narrow: list or detail, one at a time. */
-@media (max-width: 760px) {
-  .pat-head { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px 6px; }
-  .pat-groups { order: 3; flex-basis: 100%; }
-  .pat-search { width: auto; flex: 1; min-width: 120px; }
-  .pat-body { grid-template-columns: 1fr; }
-  .patterns:not(.show-detail) .pat-detail, .patterns.show-detail .pat-list { display: none; }
-  .pat-detail { padding: 4px 14px 20px; }
-  .pat-back { display: inline-block; margin-bottom: 6px; }
-  .pat-row { grid-template-columns: 1fr; gap: 6px; }
-  .pat-row-head { display: none; }
-  .pat-refs::before { content: attr(data-label); width: 82px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); padding-top: 6px; }
-}
 
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
@@ -1074,6 +981,9 @@ button { cursor: pointer; }
   }
   .topbar.searching .suggest { left: 12px; right: 12px; }
   .books-full { display: none; }
+  /* Four tabs fit across a phone; a Search tab, when present, scrolls. */
+  .tabbar { gap: 0; padding: 0 4px; }
+  .tabbar [role='tab'] { flex: 1 0 auto; padding: 0 7px; }
   .books-short { display: inline; }
   /* Phones: the study panel is a sheet that drops down from under the tabs, over the text. */
   .sidebar, .app:not(.panel-open) .sidebar {
@@ -1082,7 +992,7 @@ button { cursor: pointer; }
     left: 0;
     right: 0;
     width: auto;
-    height: min(74vh, calc(100dvh - var(--chrome) - var(--pat-h) - 12px));
+    height: min(74vh, calc(100dvh - var(--chrome) - 12px));
     z-index: 18;
     border-radius: 0 0 18px 18px;
     translate: 0 0;
@@ -1111,7 +1021,7 @@ button { cursor: pointer; }
   .scrim {
     display: block;
     position: fixed;
-    inset: var(--chrome) 0 var(--pat-h) 0;
+    inset: var(--chrome) 0 0 0;
     background: rgb(20 20 16 / 0.18);
     z-index: 17;
     opacity: 0;

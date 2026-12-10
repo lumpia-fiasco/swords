@@ -8,6 +8,7 @@ import { label, parseOsis } from '../ref.js'
 import VerseCard from './VerseCard.jsx'
 import BooksPanel from './BooksPanel.jsx'
 import NotesPanel from './NotesPanel.jsx'
+import PatternsPanel from './PatternsPanel.jsx'
 import { useVersion } from '../version.js'
 import { useSwipeDismiss } from '../useSwipeDismiss.js'
 
@@ -28,6 +29,7 @@ export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNa
         {panel.tab === 'topics' && (
           <TopicsPanel topicId={panel.topicId} onPick={(id) => setPanel((p) => ({ ...p, topicId: id }))} onOpen={onOpen} />
         )}
+        {panel.tab === 'patterns' && <PatternsPanel focus={focus} onOpen={onOpen} />}
         {panel.tab === 'xref' && (
           <XrefPanel selected={selected} onOpen={onOpen} onTopic={(id) => setPanel((p) => ({ ...p, tab: 'topics', topicId: id }))} />
         )}
