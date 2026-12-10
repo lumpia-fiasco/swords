@@ -148,6 +148,85 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
 
   const prev = neighbor(book, chapter, -1)
   const next = neighbor(book, chapter, 1)
+
+  // Swipe the text left for the next chapter, right for the previous one.
+  const pageRef = useRef(null)
+  const swipeTo = useRef({ prev, next, onNavigate })
+  swipeTo.current = { prev, next, onNavigate }
+  useEffect(() => {
+    const box = scrollRef.current
+    const page = pageRef.current
+    if (!box || !page) return
+    const EDGE = 24 // the iPhone uses edge swipes for back/forward
+    let start = null
+    let axis = null
+    let dx = 0
+
+    const reset = (animate) => {
+      page.style.transition = animate ? 'translate 0.25s var(--panel-ease), opacity 0.25s' : 'none'
+      page.style.translate = ''
+      page.style.opacity = ''
+    }
+    const onStart = (e) => {
+      const t = e.touches[0]
+      if (e.touches.length !== 1 || t.clientX < EDGE || t.clientX > innerWidth - EDGE) return
+      // The selection bar and note editor live inside the reader; drags there aren't page turns.
+      if (e.target.closest?.('.selbar, .note-layer')) return
+      start = { x: t.clientX, y: t.clientY, time: performance.now() }
+      axis = null
+      dx = 0
+    }
+    const onMove = (e) => {
+      if (!start) return
+      const t = e.touches[0]
+      dx = t.clientX - start.x
+      const dy = t.clientY - start.y
+      if (!axis) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return
+        axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'
+        if (getSelection()?.toString()) axis = 'y' // selecting text, not swiping
+      }
+      if (axis !== 'x') return
+      e.preventDefault()
+      const { prev: p, next: n } = swipeTo.current
+      // Resist the drag when there's no chapter that way (Genesis 1, Revelation 22).
+      const blocked = (dx > 0 && !p) || (dx < 0 && !n)
+      const shift = blocked ? dx * 0.15 : dx * 0.45
+      page.style.transition = 'none'
+      page.style.translate = `${shift}px 0`
+      page.style.opacity = String(1 - Math.min(Math.abs(shift) / 600, 0.3))
+    }
+    const onEnd = () => {
+      if (!start) return
+      const elapsed = performance.now() - start.time
+      const swiped = axis === 'x'
+      start = null
+      if (!swiped) return
+      const { prev: p, next: n, onNavigate: go } = swipeTo.current
+      const target = dx < 0 ? n : p
+      const far = Math.abs(dx) > Math.min(110, innerWidth * 0.28)
+      const flick = Math.abs(dx) > 40 && Math.abs(dx) / elapsed > 0.5
+      if (target && (far || flick)) {
+        // Slide the old chapter out the way the finger went; the new one starts at the top.
+        page.style.transition = 'translate 0.18s ease-in, opacity 0.18s ease-in'
+        page.style.translate = `${dx < 0 ? -40 : 40}px 0`
+        page.style.opacity = '0'
+        setTimeout(() => { go(target); reset(false) }, 170)
+      } else {
+        reset(true)
+      }
+    }
+    box.addEventListener('touchstart', onStart, { passive: true })
+    box.addEventListener('touchmove', onMove, { passive: false })
+    box.addEventListener('touchend', onEnd)
+    box.addEventListener('touchcancel', onEnd)
+    return () => {
+      box.removeEventListener('touchstart', onStart)
+      box.removeEventListener('touchmove', onMove)
+      box.removeEventListener('touchend', onEnd)
+      box.removeEventListener('touchcancel', onEnd)
+    }
+  }, [])
   const name = bookById[book]?.name
   const extra = bookById[book]?.testament === 'EXTRA'
 
@@ -222,7 +301,7 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
 
   return (
     <main className="reader" ref={scrollRef} onScroll={onScroll}>
-      <article className="page">
+      <article className="page" ref={pageRef}>
         <header className="chapter-head">
           <p className="eyebrow">{extra ? 'R. H. Charles translation · 1917' : VERSIONS[version].name}</p>
           <h1>{name} <span>{chapter}</span></h1>
