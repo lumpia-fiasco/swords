@@ -1,29 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { TOPICS, topicById, topicsForVerse } from '../topics.js'
-import { getPassages, search } from '../nlt.js'
+import { search } from '../nlt.js'
+import { usePassages } from '../usePassages.js'
 import { getCrossRefs } from '../xref.js'
 import { bookById } from '../books.js'
 import { label, parseOsis } from '../ref.js'
 import VerseCard from './VerseCard.jsx'
 import BooksPanel from './BooksPanel.jsx'
+import NotesPanel from './NotesPanel.jsx'
 import { useVersion } from '../version.js'
 import { useSwipeDismiss } from '../useSwipeDismiss.js'
 
-// Fetches verse text for a list of refs in one batched request.
-function usePassages(refs) {
-  const version = useVersion()
-  const key = `${version}:${refs.join(';')}`
-  const [map, setMap] = useState(new Map())
-  const [error, setError] = useState(null)
-  useEffect(() => {
-    let live = true
-    setMap(new Map())
-    setError(null)
-    if (refs.length) getPassages(refs, version).then((m) => live && setMap(m)).catch((e) => live && setError(e.message))
-    return () => { live = false }
-  }, [key])
-  return { map, error }
-}
 
 export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNavigate, onClose, drawerOpen }) {
   const asideRef = useRef(null)
@@ -37,6 +24,7 @@ export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNa
     ['books', 'Books'],
     ['topics', 'Topics'],
     ['xref', 'Cross-references'],
+    ['notes', 'Notes'],
     ...(panel.query ? [['search', 'Search']] : []),
   ]
   return (
@@ -51,6 +39,7 @@ export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNa
       </div>
       <div className="panel">
         {panel.tab === 'books' && <BooksPanel focus={focus} onNavigate={onNavigate} />}
+        {panel.tab === 'notes' && <NotesPanel onOpen={onOpen} />}
         {panel.tab === 'topics' && (
           <TopicsPanel topicId={panel.topicId} onPick={(id) => setPanel((p) => ({ ...p, topicId: id }))} onOpen={onOpen} />
         )}

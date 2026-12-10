@@ -563,6 +563,120 @@ button { cursor: pointer; }
 .selbar-close { width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-3); }
 .selbar-close:hover { background: var(--surface-2); color: var(--ink); }
 
+/* ---------- Highlights & notes ---------- */
+:root {
+  --hl-yellow: #fbefb4;
+  --hl-green: #d9ecc9;
+  --hl-blue: #d3e4f5;
+  --hl-pink: #f6d8e2;
+}
+.v.hl-yellow, .hl-text.hl-yellow { background: var(--hl-yellow); }
+.v.hl-green, .hl-text.hl-green { background: var(--hl-green); }
+.v.hl-blue, .hl-text.hl-blue { background: var(--hl-blue); }
+.v.hl-pink, .hl-text.hl-pink { background: var(--hl-pink); }
+.hl-text { border-radius: 4px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Selection still reads clearly on top of a highlight. */
+.v.sel[class*='hl-'] { background: var(--sel-bg); }
+
+.note-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 3px 0 -1px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  vertical-align: 0.15em;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.note-mark:hover { background: var(--accent); color: #fff; }
+
+.selbar { flex-wrap: wrap; justify-content: center; row-gap: 4px; }
+.selbar-swatches { display: flex; gap: 6px; padding: 0 6px; }
+.swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(20 20 16 / 0.1);
+  transition: transform 0.12s;
+}
+.swatch.hl-yellow { background: var(--hl-yellow); }
+.swatch.hl-green { background: var(--hl-green); }
+.swatch.hl-blue { background: var(--hl-blue); }
+.swatch.hl-pink { background: var(--hl-pink); }
+.swatch:hover { transform: scale(1.1); }
+.swatch.on { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--surface); }
+
+.note-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(20 20 16 / 0.22);
+  animation: fade-in 0.2s ease;
+}
+@keyframes fade-in { from { opacity: 0; } }
+.note-sheet {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  animation: rise 0.25s var(--panel-ease);
+}
+.note-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.note-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; }
+.note-text {
+  min-height: 180px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-in);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+}
+.note-text:focus { box-shadow: var(--shadow-2); }
+.note-foot { display: flex; align-items: center; gap: 10px; }
+.note-hint { flex: 1; font-size: 12.5px; color: var(--ink-3); }
+.note-delete { border: 0; background: none; padding: 8px; color: var(--jesus); font-weight: 500; }
+
+.notes-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.notes-tools .chip:disabled { opacity: 0.45; cursor: default; }
+.notes-message { margin: 6px 0 0; font-size: 13px; color: var(--accent-ink); }
+.notes-filter { margin: 16px 0 12px; }
+.notes-empty { line-height: 1.55; }
+.chip.on { background: var(--accent); color: #fff; }
+.card-note {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+.mark-kind { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+
+@media (max-width: 760px) {
+  /* Phones: the note editor is a bottom sheet. */
+  .note-layer { place-items: end stretch; padding: 0; }
+  .note-sheet { width: 100%; border-radius: 18px 18px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+}
+
 /* ---------- Names ---------- */
 .nm {
   cursor: pointer;

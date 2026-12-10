@@ -5,7 +5,7 @@ import { useVersion } from '../version.js'
 
 const CONTEXT = 3
 
-export default function VerseCard({ osis, verses, onOpen, meta }) {
+export default function VerseCard({ osis, verses, onOpen, meta, note, highlight }) {
   const version = useVersion()
   const ref = parseOsis(osis)
   const [ctx, setCtx] = useState(null) // null | 'loading' | [{verse, html}]
@@ -52,7 +52,7 @@ export default function VerseCard({ osis, verses, onOpen, meta }) {
         ) : verses.length === 0 ? (
           <p className="card-text muted">Not found in this translation.</p>
         ) : (
-          <p className="card-text">
+          <p className={`card-text ${highlight ? `hl-text hl-${highlight}` : ''}`}>
             {verses.map((v, i) => (
               <span key={v.verse}>
                 {verses.length > 1 && <sup>{v.verse}</sup>}
@@ -62,6 +62,7 @@ export default function VerseCard({ osis, verses, onOpen, meta }) {
             ))}
           </p>
         )}
+        {note && <p className="card-note">{note}</p>}
       </div>
       <div className="card-actions">
         <button type="button" onClick={toggleContext} aria-expanded={Array.isArray(ctx)}>

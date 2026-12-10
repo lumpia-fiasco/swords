@@ -4,10 +4,12 @@ import { versesWithRefs } from '../xref.js'
 import { chapterNames, linkNames } from '../names.js'
 import { linkNumbers } from '../numbers.js'
 import { bookById, BOOKS } from '../books.js'
-import { containsVerse, label } from '../ref.js'
+import { containsVerse, label, parseOsis } from '../ref.js'
 import { ENOCH_NOTE } from '../enoch.js'
 import { VERSIONS, useVersion } from '../version.js'
 import { saveLastRead } from '../lastRead.js'
+import { COLORS, useMarks, setHighlight } from '../marks.js'
+import NoteEditor from './NoteEditor.jsx'
 
 // Plain text of one verse's HTML pieces (footnote markers and tags removed).
 function verseText(pieces) {
@@ -42,6 +44,9 @@ function neighbor(book, chapter, dir) {
 
 export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNumber }) {
   const version = useVersion()
+  const marks = useMarks()
+  // The ref whose note is open in the editor.
+  const [noteRef, setNoteRef] = useState(null)
   const { book, chapter } = focus
   const [state, setState] = useState({ status: 'loading', blocks: [] })
   const [hasRefs, setHasRefs] = useState(new Set())
@@ -149,9 +154,10 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
   const verseProps = (v, first) => {
     const isFocus = !focusDismissed && containsVerse(focus, chapter, v)
     const isSel = range && v >= range.from && v <= range.to
+    const hl = marks.highlights[`${book}.${chapter}.${v}`]
     return {
       'data-v': first ? v : undefined,
-      className: `v ${isFocus ? 'focus' : ''} ${isSel ? 'sel' : ''}`,
+      className: `v ${hl ? `hl-${hl}` : ''} ${isFocus ? 'focus' : ''} ${isSel ? 'sel' : ''}`,
       onClick: (e) => {
         if (openName(e)) return
         // Don't hijack a drag-to-select of the text itself.
@@ -168,6 +174,15 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
       title: 'Show cross-references',
     }
   }
+  // The selection as a ref, and its highlight color if every verse in it shares one.
+  const selectedRef = range && { book, chapter, verse: range.from, endVerse: range.to > range.from ? range.to : undefined }
+  const selectedColor = (() => {
+    if (!range) return null
+    const colors = new Set()
+    for (let v = range.from; v <= range.to; v++) colors.add(marks.highlights[`${book}.${chapter}.${v}`] ?? null)
+    return colors.size === 1 ? [...colors][0] : null
+  })()
+
   // A tapped name or number opens its details instead of selecting the verse.
   const openName = (e) => {
     const num = e.target.closest?.('[data-num]')
@@ -183,7 +198,27 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
     return true
   }
   const linked = (html, v) => ({ __html: linkNumbers(linkNames(html, names.get(v))) })
-  const num = (v, first) => first && <sup className={`vn ${hasRefs.has(v) ? 'has-refs' : ''}`}>{v}</sup>
+  // Notes start at a verse; its number gets a small note icon that opens the note.
+  const notesAt = new Map()
+  for (const n of marks.notes) {
+    const r = parseOsis(n.ref)
+    if (r.book === book && r.chapter === chapter) notesAt.set(r.verse ?? 1, r)
+  }
+  const num = (v, first) =>
+    first && (
+      <>
+        <sup className={`vn ${hasRefs.has(v) ? 'has-refs' : ''}`}>{v}</sup>
+        {notesAt.has(v) && (
+          <button
+            className="note-mark"
+            aria-label={`Open note on ${label(notesAt.get(v))}`}
+            onClick={(e) => { e.stopPropagation(); setNoteRef(notesAt.get(v)) }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg>
+          </button>
+        )}
+      </>
+    )
 
   return (
     <main className="reader" ref={scrollRef} onScroll={onScroll}>
@@ -259,10 +294,26 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
           <button className={`selbar-btn ${extending ? 'on' : ''}`} aria-pressed={extending} onClick={() => setExtending((x) => !x)} title="Then tap another verse (or shift-click)">
             {extending ? 'Tap a verse…' : 'Select more'}
           </button>
+          <div className="selbar-swatches" role="group" aria-label="Highlight">
+            {COLORS.map((c) => {
+              const on = selectedColor === c
+              return (
+                <button
+                  key={c}
+                  className={`swatch hl-${c} ${on ? 'on' : ''}`}
+                  aria-pressed={on}
+                  aria-label={on ? `Remove ${c} highlight` : `Highlight ${c}`}
+                  onClick={() => { setHighlight(selectedRef, on ? null : c); clearSelection() }}
+                />
+              )
+            })}
+          </div>
+          <button className="selbar-btn" onClick={() => setNoteRef(selectedRef)}>Note</button>
           <button className="selbar-btn primary" onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
           <button className="selbar-close" onClick={clearSelection} aria-label="Clear selection">✕</button>
         </div>
       )}
+      {noteRef && <NoteEditor noteRef={noteRef} onClose={() => { setNoteRef(null); if (range) clearSelection() }} />}
     </main>
   )
 }
