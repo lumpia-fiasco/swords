@@ -7,13 +7,18 @@ import Reader from './components/Reader.jsx'
 import NamePanel from './components/NamePanel.jsx'
 import PatternsPanel from './components/PatternsPanel.jsx'
 import { VersionContext, savedVersion } from './version.js'
+import { loadLastRead } from './lastRead.js'
 
 // With no verse in the URL, open on a chapter (no verse selected) and the topic list.
 const DEFAULT = { book: 'John', chapter: 3 }
 
 function readHash() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''))
-  if (!h) return DEFAULT
+  if (!h) {
+    // No link: pick up where the reader left off. scrollTo positions without selecting.
+    const last = loadLastRead()
+    return last ? { book: last.book, chapter: last.chapter, scrollTo: last.verse } : DEFAULT
+  }
   try {
     const ref = parseOsis(h)
     return ref.book && ref.chapter ? ref : DEFAULT
@@ -140,6 +145,7 @@ export default function App() {
           onOpen={open}
           onNavigate={(ref) => open(ref, { showRefs: false })}
           onClose={() => setDrawerOpen(false)}
+          drawerOpen={drawerOpen}
         />
         <div className="scrim" onClick={() => setDrawerOpen(false)} />
         <Reader

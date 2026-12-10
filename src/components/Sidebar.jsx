@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TOPICS, topicById, topicsForVerse } from '../topics.js'
 import { getPassages, search } from '../nlt.js'
 import { getCrossRefs } from '../xref.js'
@@ -7,6 +7,7 @@ import { label, parseOsis } from '../ref.js'
 import VerseCard from './VerseCard.jsx'
 import BooksPanel from './BooksPanel.jsx'
 import { useVersion } from '../version.js'
+import { useSwipeDismiss } from '../useSwipeDismiss.js'
 
 // Fetches verse text for a list of refs in one batched request.
 function usePassages(refs) {
@@ -24,7 +25,14 @@ function usePassages(refs) {
   return { map, error }
 }
 
-export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNavigate, onClose }) {
+export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNavigate, onClose, drawerOpen }) {
+  const asideRef = useRef(null)
+  // On phones the sidebar is a drawer: swipe left to put it away.
+  useSwipeDismiss(asideRef, {
+    direction: 'left',
+    onDismiss: onClose,
+    enabled: () => drawerOpen && matchMedia('(max-width: 900px)').matches,
+  })
   const tabs = [
     ['books', 'Books'],
     ['topics', 'Topics'],
@@ -32,7 +40,7 @@ export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNa
     ...(panel.query ? [['search', 'Search']] : []),
   ]
   return (
-    <aside className="sidebar" aria-label="Study panel">
+    <aside className="sidebar" aria-label="Study panel" ref={asideRef}>
       <div className="tabs" role="tablist">
         {tabs.map(([id, name]) => (
           <button key={id} role="tab" aria-selected={panel.tab === id} className={panel.tab === id ? 'on' : ''} onClick={() => setPanel((p) => ({ ...p, tab: id }))}>

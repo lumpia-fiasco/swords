@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getEntry } from '../names.js'
 import { numberEntry } from '../numbers.js'
+import { useSwipeDismiss } from '../useSwipeDismiss.js'
 import { parseOsis, label } from '../ref.js'
 import { bookById } from '../books.js'
 
@@ -171,6 +172,12 @@ export default function NamePanel({ view, onClose, onOpen }) {
   const [entries, setEntries] = useState(null)
   const current = stack.at(-1)
   const panelRef = useRef(null)
+  // Where the panel slides over the text, swipe right to put it away.
+  useSwipeDismiss(panelRef, {
+    direction: 'right',
+    onDismiss: onClose,
+    enabled: () => open && matchMedia('(max-width: 1279px)').matches,
+  })
 
   // Close on a click anywhere outside the panel, or on Escape. Clicking another name or
   // number isn't "outside": the reader swaps the panel's contents instead.

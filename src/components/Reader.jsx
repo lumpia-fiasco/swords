@@ -7,6 +7,7 @@ import { bookById, BOOKS } from '../books.js'
 import { containsVerse, label } from '../ref.js'
 import { ENOCH_NOTE } from '../enoch.js'
 import { VERSIONS, useVersion } from '../version.js'
+import { saveLastRead } from '../lastRead.js'
 
 // Plain text of one verse's HTML pieces (footnote markers and tags removed).
 function verseText(pieces) {
@@ -115,13 +116,30 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
     setTimeout(() => setCopied(false), 1600)
   }
 
-  // Bring the focused verse into view, or start at the top of a new chapter.
+  // Bring the focused verse into view, return to a saved reading position, or start at the top.
   useEffect(() => {
     if (state.status !== 'ready') return
-    const el = focus.verse && scrollRef.current?.querySelector(`[data-v="${focus.verse}"]`)
+    const box = scrollRef.current
+    const el = focus.verse && box?.querySelector(`[data-v="${focus.verse}"]`)
+    const resume = !el && focus.scrollTo > 1 && box?.querySelector(`[data-v="${focus.scrollTo}"]`)
     if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    else scrollRef.current?.scrollTo({ top: 0 })
+    else if (resume) box.scrollTo({ top: resume.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 24 })
+    else box?.scrollTo({ top: 0 })
+    saveLastRead(book, chapter, focus.verse ?? focus.scrollTo ?? 1)
   }, [state, focus])
+
+  // Remember the verse at the top of the screen as the reader scrolls.
+  const saveTimer = useRef(0)
+  const onScroll = () => {
+    clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => {
+      const box = scrollRef.current
+      if (!box || state.status !== 'ready') return
+      const top = box.getBoundingClientRect().top + 8
+      const first = [...box.querySelectorAll('[data-v]')].find((v) => v.getBoundingClientRect().bottom > top)
+      if (first) saveLastRead(book, chapter, +first.dataset.v)
+    }, 300)
+  }
 
   const prev = neighbor(book, chapter, -1)
   const next = neighbor(book, chapter, 1)
@@ -168,7 +186,7 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
   const num = (v, first) => first && <sup className={`vn ${hasRefs.has(v) ? 'has-refs' : ''}`}>{v}</sup>
 
   return (
-    <main className="reader" ref={scrollRef}>
+    <main className="reader" ref={scrollRef} onScroll={onScroll}>
       <article className="page">
         <header className="chapter-head">
           <p className="eyebrow">{extra ? 'R. H. Charles translation · 1917' : VERSIONS[version].name}</p>
