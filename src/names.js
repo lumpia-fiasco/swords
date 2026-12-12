@@ -43,8 +43,13 @@ export async function getEntry(id) {
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const attrEsc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 const DIVINE_SET = new Set(DIVINE_WORDS.map(([w]) => w))
+const SC_HOSTS = /<span class="sc">Lord<\/span> of Hosts/g
 const SC_LORD = /<span class="sc">Lord<\/span>/g
-const TOKEN = ''
+const SC_GOD = /<span class="sc">God<\/span>/g
+// Placeholders (private-use characters) that can't occur in Bible text.
+const TOKEN = '\uE000'
+const TOKEN_GOD = '\uE001'
+const TOKEN_HOSTS = '\uE002'
 
 const tag = (ids, inner) => `<span class="nm" role="button" tabindex="0" data-nm="${attrEsc(ids.join(','))}">${inner}</span>`
 
@@ -63,13 +68,17 @@ export function linkNames(html, people = []) {
   }
   for (const [w, id] of DIVINE_WORDS) if (!byName.has(w)) byName.set(w, [id])
 
-  // NLT prints the divine name as small-caps “Lord”; link it before plain-text matching.
-  html = html.replace(SC_LORD, TOKEN)
+  // The divine name is printed in small capitals (LORD, and GOD in “Lord GOD”); link it before
+  // plain-text matching, and “LORD of Hosts” as a whole.
+  html = html.replace(SC_HOSTS, TOKEN_HOSTS).replace(SC_LORD, TOKEN).replace(SC_GOD, TOKEN_GOD)
   const words = [...byName.keys()].sort((a, b) => b.length - a.length).map(reEsc)
   const re = new RegExp(`(?<![\\p{L}’'-])(${words.join('|')})(?![\\p{L}-])`, 'gu')
   html = html
     .split(/(<[^>]+>)/)
     .map((part) => (part.startsWith('<') ? part : part.replace(re, (m) => tag(byName.get(m), m))))
     .join('')
-  return html.replaceAll(TOKEN, tag(['div:yhwh'], '<span class="sc">Lord</span>'))
+  return html
+    .replaceAll(TOKEN_HOSTS, tag(['div:sabaoth'], '<span class="sc">Lord</span> of Hosts'))
+    .replaceAll(TOKEN, tag(['div:yhwh'], '<span class="sc">Lord</span>'))
+    .replaceAll(TOKEN_GOD, tag(['div:yhwh'], '<span class="sc">God</span>'))
 }

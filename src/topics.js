@@ -1,5 +1,5 @@
 // Curated topical index with a Spirit-filled / charismatic emphasis.
-// Refs use the same OSIS-style codes as the cross-reference data. Verse text is fetched live from the NLT API.
+// Refs use the same OSIS-style codes as the cross-reference data. Verse text comes from the selected translation.
 
 export const TOPICS = [
   {

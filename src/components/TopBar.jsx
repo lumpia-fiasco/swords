@@ -75,7 +75,7 @@ export default function TopBar({ focus, onLookup, onOpenTopic, onHome, version, 
         <span className="tag" title="1 Enoch is shown in R. H. Charles’s translation">Charles</span>
       ) : (
         <div className="version-switch" role="radiogroup" aria-label="Translation">
-          {['NLT', 'KJV'].map((v) => (
+          {['BSB', 'KJV'].map((v) => (
             <button key={v} role="radio" aria-checked={version === v} className={version === v ? 'on' : ''} onClick={() => onVersion(v)}>
               {v}
             </button>

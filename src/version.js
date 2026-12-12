@@ -1,12 +1,12 @@
-// Which translation the reader, cards and search use. Tyndale's API serves both.
+// Which translation the reader, cards and search use. The BSB is the default and is served by
+// Mantles itself; the KJV comes from Tyndale's API.
 import { createContext, useContext } from 'react'
 
 export const VERSIONS = {
-  NLT: {
-    id: 'NLT',
-    name: 'New Living Translation',
-    copyright:
-      'Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.',
+  BSB: {
+    id: 'BSB',
+    name: 'Berean Standard Bible',
+    copyright: 'The Holy Bible, Berean Standard Bible (BSB), is dedicated to the public domain. bereanbible.com',
   },
   KJV: {
     id: 'KJV',
@@ -16,14 +16,16 @@ export const VERSIONS = {
   },
 }
 
-export const VersionContext = createContext('NLT')
+export const DEFAULT_VERSION = 'BSB'
+export const VersionContext = createContext(DEFAULT_VERSION)
 export const useVersion = () => useContext(VersionContext)
 
+// A saved choice of the NLT (no longer offered) becomes the BSB.
 export function savedVersion() {
   try {
     const v = localStorage.getItem('version')
-    return VERSIONS[v] ? v : 'NLT'
+    return VERSIONS[v] ? v : DEFAULT_VERSION
   } catch {
-    return 'NLT'
+    return DEFAULT_VERSION
   }
 }

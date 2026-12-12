@@ -1,6 +1,6 @@
 // Highlights and notes, kept on this device (localStorage) and, when signed in, synced to the
 // account by src/account.js. They're tied to verses, not to a translation, so they show in both
-// the NLT and the KJV. Components read them through useMarks(), which re-renders on any change,
+// the BSB and the KJV. Components read them through useMarks(), which re-renders on any change,
 // including changes made in another tab or pulled from another device.
 import { useSyncExternalStore } from 'react'
 import { BOOKS } from './books.js'

@@ -1,5 +1,5 @@
 // id = OSIS-style code used internally and by the cross-reference data.
-// api = code the NLT API accepts (only differs for a few books).
+// api = code Tyndale's API accepts (for the KJV) (only differs for a few books).
 export const BOOKS = [
   ['Gen', 'Genesis', 50], ['Exod', 'Exodus', 40], ['Lev', 'Leviticus', 27],
   ['Num', 'Numbers', 36], ['Deut', 'Deuteronomy', 34], ['Josh', 'Joshua', 24],

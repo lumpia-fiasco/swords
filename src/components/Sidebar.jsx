@@ -187,10 +187,10 @@ function SearchPanel({ query, onOpen }) {
     <div>
       <h2 className="panel-title">“{query}”</h2>
       {error && <p className="error small">Search failed: {error}</p>}
-      {!results && !error && <p className="muted">Searching the NLT…</p>}
+      {!results && !error && <p className="muted">Searching the {version}…</p>}
       {results && results.length > 0 && <p className="panel-intro">{results.length} {results.length === 1 ? 'verse' : 'verses'} found</p>}
       {results?.length === 0 && (
-        <p className="panel-intro">No NLT verses contain all of those words. The NLT often phrases things differently than older translations — try fewer or simpler words.</p>
+        <p className="panel-intro">No {version} verses contain all of those words. Try fewer or simpler words, or switch translations.</p>
       )}
       <ul className="cards">
         {results?.slice(0, shown).map((r) => (

@@ -19,7 +19,7 @@ export const DIVINE = {
     name: 'Lord of Heaven’s Armies',
     type: 'Divine name',
     meaning: '“LORD of Hosts” — commander of the armies of heaven',
-    short: 'Yahweh Tseva’ot, traditionally “the LORD of Hosts.” The NLT renders it “the LORD of Heaven’s Armies,” emphasizing His command over angelic and earthly forces.',
+    short: 'Yahweh Tseva’ot, traditionally “the LORD of Hosts.” Some translations render it “the LORD of Heaven’s Armies,” emphasizing His command over angelic and earthly forces.',
     forms: [{ orig: 'יהוה צְבָאוֹת', lang: 'Hebrew', translit: 'Yahweh Tseva·ot', strong: 'H6635', english: 'LORD of Heaven’s Armies' }],
     keyRefs: ['1Sam.17.45', 'Ps.24.10', 'Ps.46.7', 'Isa.6.3'],
   },
@@ -135,7 +135,7 @@ export const DIVINE = {
     name: 'Ancient of Days',
     type: 'Divine title',
     meaning: '“The Ancient of Days” — the eternal Judge enthroned (Dan 7:9)',
-    short: 'Daniel’s vision of God seated in judgment, with hair like wool and a throne of fire. The NLT renders it “the Ancient One”; 1 Enoch calls Him “the Head of Days.”',
+    short: 'Daniel’s vision of God seated in judgment, with hair like wool and a throne of fire. Translations call Him “the Ancient of Days” or “the Ancient One”; 1 Enoch calls Him “the Head of Days.”',
     forms: [
       { orig: 'עַתִּיק יוֹמִין', lang: 'Aramaic', translit: 'at·tiq yo·min', strong: 'H6268', english: 'Ancient of Days' },
       { orig: 'ርእሰ መዋዕል', lang: 'Geʽez', translit: 'rəʾsa mawāʿəl', english: 'Head of Days' },
@@ -163,9 +163,10 @@ export const DIVINE = {
   },
 }
 
-// Words in the NLT text that link to each entry. Longer phrases are matched first.
+// Words in the text that link to each entry. Longer phrases are matched first.
 export const DIVINE_WORDS = [
   ['Heaven’s Armies', 'div:sabaoth'],
+  ['Ancient of Days', 'div:atiq'],
   ['Lord of Spirits', 'div:lordofspirits'],
   ['Head of Days', 'div:atiq'],
   ['Ancient One', 'div:atiq'],

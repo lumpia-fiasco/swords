@@ -1,6 +1,6 @@
 // Biblical patterns (typology): an earlier person, event or institution that foreshadows a later one,
 // most often Christ. Each row pairs the "shadow" (a) with its "fulfillment" (b).
-// Refs use the app's OSIS-style codes; every one is checked against the NLT by scripts/check-patterns.mjs.
+// Refs use the app's OSIS-style codes; every one is checked against the text by scripts/check-patterns.mjs.
 
 export const PATTERN_GROUPS = [
   'Sacrifice & Redemption',

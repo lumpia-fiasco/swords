@@ -44,7 +44,7 @@ export default function App() {
     setPanel((p) => ({ ...p, tab, ...extra }))
     setPanelOpen(true)
   }, [])
-  // Translation (NLT or KJV), remembered on this device.
+  // Translation (BSB or KJV), remembered on this device.
   const [version, setVersionState] = useState(savedVersion)
   const setVersion = useCallback((v) => {
     setVersionState(v)

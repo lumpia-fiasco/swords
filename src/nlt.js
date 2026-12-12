@@ -1,6 +1,7 @@
-// Client for Tyndale's NLT API (https://api.nlt.to), which serves the NLT and the KJV. Requests go through /nlt,
-// which the dev server (and any production proxy) forwards with the API key attached.
+// Bible text. The BSB is served by Mantles itself (src/bsb.js). The KJV comes from Tyndale's NLT API
+// (https://api.nlt.to) through /nlt, which the dev server and api/nlt.js forward with the API key attached.
 import { toOsis, parseOsis } from './ref.js'
+import { bsbChapter, bsbPassages, bsbSearch } from './bsb.js'
 
 const cache = new Map()
 const CACHE_VERSION = 2
@@ -203,7 +204,7 @@ function plainText(verses) {
     .filter((v) => v.html)
 }
 
-// 1 Enoch isn't in the NLT; its chapters are prebuilt from R. H. Charles (scripts/build-enoch.mjs).
+// 1 Enoch isn't in the BSB or KJV; its chapters are prebuilt from R. H. Charles (scripts/build-enoch.mjs).
 const LOCAL = new Set(['Enoch'])
 const localCache = new Map()
 function localChapter(book, chapter) {
@@ -233,8 +234,9 @@ async function localPassage(ref) {
   return [...byVerse].map(([verse, parts]) => ({ verse, html: parts.join(' ') }))
 }
 
-export async function getChapter(book, chapter, version = 'NLT') {
+export async function getChapter(book, chapter, version = 'BSB') {
   if (LOCAL.has(book)) return localChapter(book, chapter)
+  if (version === 'BSB') return bsbChapter(book, chapter)
   const html = await get(`/api/passages?version=${version}&ref=${toOsis({ book, chapter }, true)}`)
   const [verses] = html.includes('<verse_export') ? parseSections(html) : kjvAssign(kjvVerses(html), [{ book, chapter }])
   if (!verses?.length) throw new Error('Chapter not found')
@@ -242,10 +244,14 @@ export async function getChapter(book, chapter, version = 'NLT') {
 }
 
 /** Fetches many refs in one request. Returns Map<osis, [{verse, html}]>. */
-export async function getPassages(refs, version = 'NLT') {
+export async function getPassages(refs, version = 'BSB') {
   const out = new Map()
   const all = refs.map((r) => (typeof r === 'string' ? parseOsis(r) : r))
   const list = all.filter((r) => !LOCAL.has(r.book))
+  if (version === 'BSB') {
+    for (const [k, v] of await bsbPassages(list)) out.set(k, v)
+    list.length = 0
+  }
   await Promise.all(all.filter((r) => LOCAL.has(r.book)).map(async (r) => out.set(toOsis(r), await localPassage(r).catch(() => []))))
   // Keep URLs a sane length.
   for (let i = 0; i < list.length; i += 40) {
@@ -260,7 +266,8 @@ export async function getPassages(refs, version = 'NLT') {
 }
 
 /** Keyword search. Returns [{ ref, text }]. */
-export async function search(text, version = 'NLT') {
+export async function search(text, version = 'BSB') {
+  if (version === 'BSB') return bsbSearch(text)
   const doc = parser.parseFromString(await get(`/api/search?version=${version}&text=${encodeURIComponent(text)}`), 'text/html')
   return [...doc.querySelectorAll('tr')]
     .map((tr) => {
