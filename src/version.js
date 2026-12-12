@@ -1,5 +1,5 @@
-// Which translation the reader, cards and search use. The BSB is the default and is served by
-// Mantles itself; the KJV comes from Tyndale's API.
+// Which translation the reader, cards and search use. Both are public domain and served by
+// Mantles itself (src/text.js); the BSB is the default.
 import { createContext, useContext } from 'react'
 
 export const VERSIONS = {

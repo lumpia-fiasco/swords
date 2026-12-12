@@ -1,6 +1,6 @@
 // Builds 1 Enoch from R. H. Charles's 1917 translation (public domain), as transcribed on
 // Wikisource: https://en.wikisource.org/wiki/The_Book_of_Enoch_(Charles)
-// Output: public/enoch/<chapter>.json, in the same block format the reader uses for the NLT.
+// Output: public/enoch/<chapter>.json, in the same block format the reader uses for the Bible.
 //
 // Changes from the source: Charles's critical sigla are removed for readability —
 // ⌈ ⌉ and ⌈⌈ ⌉⌉ (words restored from other witnesses) and † (corrupt readings) — while the

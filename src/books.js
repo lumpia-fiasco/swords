@@ -1,5 +1,4 @@
 // id = OSIS-style code used internally and by the cross-reference data.
-// api = code Tyndale's API accepts (for the KJV) (only differs for a few books).
 export const BOOKS = [
   ['Gen', 'Genesis', 50], ['Exod', 'Exodus', 40], ['Lev', 'Leviticus', 27],
   ['Num', 'Numbers', 36], ['Deut', 'Deuteronomy', 34], ['Josh', 'Joshua', 24],
@@ -27,9 +26,6 @@ export const BOOKS = [
 
 // Writings outside the canon, shown separately and never mixed into chapter-to-chapter paging.
 BOOKS.push({ id: 'Enoch', name: '1 Enoch', chapters: 108, testament: 'EXTRA', translation: 'R. H. Charles' })
-
-const API_CODES = { '1John': '1Jn', '2John': '2Jn', '3John': '3Jn', '1Thess': '1Th', '2Thess': '2Th' }
-export const apiCode = (id) => API_CODES[id] ?? id
 
 export const bookById = Object.fromEntries(BOOKS.map((b) => [b.id, b]))
 

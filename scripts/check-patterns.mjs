@@ -1,17 +1,22 @@
-// Checks that every reference in src/patterns.js returns text from the NLT API.
-// Usage: npm run dev (in another terminal), then: node scripts/check-patterns.mjs [base-url]
+// Checks that every reference in src/patterns.js and src/topics.js has text in both translations.
+// Usage: npm run check-patterns
+import { readFileSync } from 'node:fs'
 import { PATTERNS } from '../src/patterns.js'
-import { parseOsis, toOsis } from '../src/ref.js'
+import { TOPICS } from '../src/topics.js'
+import { parseOsis } from '../src/ref.js'
 
-const base = process.argv[2] ?? 'http://localhost:5173'
-const refs = [...new Set(PATTERNS.flatMap((p) => p.rows.flatMap((r) => [...r.a, ...r.b])))].filter((r) => !r.startsWith('Enoch.'))
-const bad = []
-for (let i = 0; i < refs.length; i += 40) {
-  const chunk = refs.slice(i, i + 40)
-  const html = await (await fetch(`${base}/nlt/api/passages?version=NLT&ref=${chunk.map((r) => toOsis(parseOsis(r), true)).join(';')}`)).text()
-  const sections = [...html.matchAll(/<section>([\s\S]*?)<\/section>/g)]
-  chunk.forEach((r, j) => (!sections[j] || !/verse_export/.test(sections[j][1])) && bad.push(r))
+const refs = [
+  ...new Set([...PATTERNS.flatMap((p) => p.rows.flatMap((r) => [...r.a, ...r.b])), ...TOPICS.flatMap((t) => t.sections.flatMap((s) => s.refs))]),
+].filter((r) => !r.startsWith('Enoch.'))
+let bad = 0
+for (const version of ['bsb', 'kjv']) {
+  const have = new Set(JSON.parse(readFileSync(new URL(`../public/${version}/search.json`, import.meta.url), 'utf8')).map(([ref]) => ref))
+  const missing = refs.filter((o) => {
+    const r = parseOsis(o)
+    return !have.has(`${r.book}.${r.chapter}.${r.verse ?? 1}`)
+  })
+  console.log(`${version.toUpperCase()}: ${missing.length ? `missing ${missing.join(', ')}` : 'all found'}`)
+  bad += missing.length
 }
-console.log(`${PATTERNS.length} patterns, ${PATTERNS.reduce((n, p) => n + p.rows.length, 0)} rows, ${refs.length} unique refs`)
-console.log(bad.length ? `Missing: ${bad.join(', ')}` : 'All references found.')
-process.exitCode = bad.length ? 1 : 0
+console.log(`${PATTERNS.length} patterns, ${TOPICS.length} topics, ${refs.length} unique refs`)
+process.exitCode = bad ? 1 : 0

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { parseOsis, label, containsVerse } from '../ref.js'
-import { getPassages } from '../nlt.js'
+import { getPassages } from '../text.js'
 import { useVersion } from '../version.js'
 
 const CONTEXT = 3

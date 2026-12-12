@@ -43,7 +43,7 @@ export async function getEntry(id) {
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const attrEsc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 const DIVINE_SET = new Set(DIVINE_WORDS.map(([w]) => w))
-const SC_HOSTS = /<span class="sc">Lord<\/span> of Hosts/g
+const SC_HOSTS = /<span class="sc">Lord<\/span> of ([Hh])osts/g
 const SC_LORD = /<span class="sc">Lord<\/span>/g
 const SC_GOD = /<span class="sc">God<\/span>/g
 // Placeholders (private-use characters) that can't occur in Bible text.
@@ -70,7 +70,7 @@ export function linkNames(html, people = []) {
 
   // The divine name is printed in small capitals (LORD, and GOD in “Lord GOD”); link it before
   // plain-text matching, and “LORD of Hosts” as a whole.
-  html = html.replace(SC_HOSTS, TOKEN_HOSTS).replace(SC_LORD, TOKEN).replace(SC_GOD, TOKEN_GOD)
+  html = html.replace(SC_HOSTS, (_, h) => TOKEN_HOSTS + h).replace(SC_LORD, TOKEN).replace(SC_GOD, TOKEN_GOD)
   const words = [...byName.keys()].sort((a, b) => b.length - a.length).map(reEsc)
   const re = new RegExp(`(?<![\\p{L}’'-])(${words.join('|')})(?![\\p{L}-])`, 'gu')
   html = html
@@ -78,7 +78,7 @@ export function linkNames(html, people = []) {
     .map((part) => (part.startsWith('<') ? part : part.replace(re, (m) => tag(byName.get(m), m))))
     .join('')
   return html
-    .replaceAll(TOKEN_HOSTS, tag(['div:sabaoth'], '<span class="sc">Lord</span> of Hosts'))
+    .replace(new RegExp(`${TOKEN_HOSTS}([Hh])`, 'g'), (_, h) => tag(['div:sabaoth'], `<span class="sc">Lord</span> of ${h}osts`))
     .replaceAll(TOKEN, tag(['div:yhwh'], '<span class="sc">Lord</span>'))
     .replaceAll(TOKEN_GOD, tag(['div:yhwh'], '<span class="sc">God</span>'))
 }

@@ -10,7 +10,7 @@
     "xrefs": "node scripts/build-xrefs.mjs",
     "names": "node scripts/build-names.mjs",
     "enoch": "node scripts/build-enoch.mjs",
-    "bsb": "node scripts/build-bsb.mjs",
+    "bible": "node scripts/build-bible.mjs",
     "check-patterns": "node scripts/check-patterns.mjs"
   },
   "dependencies": {

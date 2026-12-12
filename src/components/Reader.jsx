@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { getChapter } from '../nlt.js'
+import { getChapter } from '../text.js'
 import { versesWithRefs } from '../xref.js'
 import { chapterNames, linkNames } from '../names.js'
 import { linkNumbers } from '../numbers.js'

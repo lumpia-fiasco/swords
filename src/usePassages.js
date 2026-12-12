@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getPassages } from './nlt.js'
+import { getPassages } from './text.js'
 import { useVersion } from './version.js'
 
 // Fetches verse text for a list of refs in one batched request.

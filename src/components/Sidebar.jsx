@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { TOPICS, topicById, topicsForVerse } from '../topics.js'
-import { search } from '../nlt.js'
+import { search } from '../text.js'
 import { usePassages } from '../usePassages.js'
 import { getCrossRefs } from '../xref.js'
 import { bookById } from '../books.js'

@@ -1,4 +1,4 @@
-import { bookById, findBook, apiCode } from './books.js'
+import { bookById, findBook } from './books.js'
 
 // A ref is { book, chapter, verse?, endChapter?, endVerse? }.
 // Canonical string form matches the cross-reference data: "John.3.16", "Ps.91.1-2", "Gen.1.1-2.3".
@@ -16,9 +16,8 @@ export function parseOsis(s) {
   return ref
 }
 
-export function toOsis(ref, api = false) {
-  const bk = api ? apiCode(ref.book) : ref.book
-  let s = `${bk}.${ref.chapter}`
+export function toOsis(ref) {
+  let s = `${ref.book}.${ref.chapter}`
   if (ref.verse) s += `.${ref.verse}`
   if (ref.endVerse) s += ref.endChapter && ref.endChapter !== ref.chapter ? `-${ref.endChapter}.${ref.endVerse}` : `-${ref.endVerse}`
   return s
