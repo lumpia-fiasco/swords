@@ -16,14 +16,19 @@ export const accountsEnabled = !!(URL_ && KEY)
 const LAST_SYNC = 'lastSync'
 
 // ---------- State for the UI ----------
-let state = { status: accountsEnabled ? 'loading' : 'off', email: null, syncing: false, lastSync: readLastSync(), error: null }
+let state = { status: accountsEnabled ? 'loading' : 'off', email: null, userId: null, syncing: false, lastSync: readLastSync(), error: null }
 const listeners = new Set()
 const set = (patch) => {
   state = { ...state, ...patch }
   listeners.forEach((l) => l())
 }
+export function onAccountChange(l) {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+export const getAccount = () => state
 export function useAccount() {
-  return useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => state)
+  return useSyncExternalStore(onAccountChange, getAccount)
 }
 
 function readLastSync() {
@@ -42,7 +47,7 @@ function writeLastSync(t) {
 
 // ---------- Client (loaded only when accounts are configured) ----------
 let clientPromise = null
-function client() {
+export function client() {
   clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
     createClient(URL_, KEY, {
       // PKCE keeps the emailed link's result in the query string, away from the app's #/Book.ch.v links.
@@ -56,12 +61,11 @@ export async function startAccounts() {
   if (!accountsEnabled) return
   const sb = await client()
   sb.auth.onAuthStateChange((event, session) => {
-    const email = session?.user?.email ?? null
-    set({ status: email ? 'signed-in' : 'signed-out', email })
+    set(who(session))
     if (event === 'SIGNED_IN') syncSoon(0)
   })
   const { data } = await sb.auth.getSession()
-  set({ status: data.session ? 'signed-in' : 'signed-out', email: data.session?.user?.email ?? null })
+  set(who(data.session))
   // Tidy away ?code=… after following an emailed link.
   if (new URLSearchParams(location.search).has('code')) history.replaceState(null, '', location.pathname + location.hash)
   if (data.session) syncSoon(0)
@@ -70,6 +74,8 @@ export async function startAccounts() {
   setLocalChangeHandler(() => syncSoon(1500))
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && syncSoon(0))
 }
+
+const who = (session) => ({ status: session ? 'signed-in' : 'signed-out', email: session?.user?.email ?? null, userId: session?.user?.id ?? null })
 
 // ---------- Sign in / out ----------
 export async function sendCode(email) {
@@ -94,15 +100,16 @@ export async function signOut() {
   writeLastSync(0)
 }
 
-/** Remove everything synced to the account, then sign out so this device doesn't re-upload it. */
-export async function deleteSyncedData() {
+/**
+ * Delete the account and everything stored with it: profile, friends, shared posts, comments,
+ * synced highlights and notes. What's saved on this device stays.
+ */
+export async function deleteAccount() {
   const sb = await client()
-  for (const [table, key] of [['highlights', 'verse'], ['notes', 'ref']]) {
-    // Row Level Security limits this to the signed-in person's own rows.
-    const { error } = await sb.from(table).delete().neq(key, '')
-    if (error) throw new Error('Couldn’t delete your synced data. Please try again.')
-  }
-  await signOut()
+  const { error } = await sb.rpc('delete_account')
+  if (error) throw new Error('Couldn’t delete your account. Please try again.')
+  await sb.auth.signOut({ scope: 'local' })
+  writeLastSync(0)
 }
 
 function friendly(error) {
@@ -124,10 +131,11 @@ export function syncSoon(delay = 0) {
   }, delay)
 }
 
-async function fetchAll(sb, table) {
+// Only the person's own rows: friends' shared notes are readable too, and must not merge in here.
+async function fetchAll(sb, table, userId) {
   const rows = []
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await sb.from(table).select('*').range(from, from + 999)
+    const { data, error } = await sb.from(table).select('*').eq('user_id', userId).range(from, from + 999)
     if (error) throw error
     rows.push(...data)
     if (data.length < 1000) return rows
@@ -140,7 +148,7 @@ async function sync() {
   set({ syncing: true, error: null })
   try {
     const startedAt = Date.now()
-    const [highlights, notes] = await Promise.all([fetchAll(sb, 'highlights'), fetchAll(sb, 'notes')])
+    const [highlights, notes] = await Promise.all([fetchAll(sb, 'highlights', state.userId), fetchAll(sb, 'notes', state.userId)])
     mergeRemote({ highlights, notes })
     const out = changesSince(state.lastSync)
     if (out.highlights.length) {

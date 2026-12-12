@@ -8,6 +8,7 @@ import NamePanel from './components/NamePanel.jsx'
 import TabBar from './components/TabBar.jsx'
 import { VersionContext, savedVersion } from './version.js'
 import { loadLastRead } from './lastRead.js'
+import { hasInvite } from './social.js'
 
 // With no verse in the URL, open on a chapter (no verse selected) and the topic list.
 const DEFAULT = { book: 'John', chapter: 3 }
@@ -36,10 +37,11 @@ export default function App() {
   const [selected, setSelected] = useState(() => (focus.verse ? { book: focus.book, chapter: focus.chapter, verse: focus.verse } : null))
   // A link to a specific verse opens straight to its cross-references.
   // The topic list by default; a verse in the URL opens straight to its cross-references.
-  const [panel, setPanel] = useState({ tab: focus.verse ? 'xref' : 'topics', topicId: null, query: '' })
+  // A friend's invite link opens the Friends tab.
+  const [panel, setPanel] = useState({ tab: hasInvite() ? 'friends' : focus.verse ? 'xref' : 'topics', topicId: null, query: '' })
   // Whether the study panel (Books, Topics, Patterns, Cross-references, Notes) is showing. Open beside the
   // text on wide screens; on phones it only opens when asked.
-  const [panelOpen, setPanelOpen] = useState(() => !isPhone())
+  const [panelOpen, setPanelOpen] = useState(() => !isPhone() || hasInvite())
   const showPanel = useCallback((tab, extra = {}) => {
     setPanel((p) => ({ ...p, tab, ...extra }))
     setPanelOpen(true)

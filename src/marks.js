@@ -12,7 +12,7 @@ export const COLORS = ['yellow', 'green', 'blue', 'pink']
 // {
 //   highlights: { "John.3.16": "yellow" },
 //   hlTimes:    { "John.3.16": 1733800000000 },        when each highlight last changed
-//   notes:      [{ id, ref: "John.3.16-17", text, created, updated }],
+//   notes:      [{ id, ref: "John.3.16-17", text, created, updated, shared }],   shared: friends can see it
 //   removed:    { "h:John.3.16": time, "n:John.3.17-18": time }   deletions, so sync can pass them on
 // }
 const empty = () => ({ highlights: {}, hlTimes: {}, notes: [], removed: {} })
@@ -101,8 +101,8 @@ export function noteFor(ref) {
   return marks.notes.find((n) => n.ref === osis) ?? null
 }
 
-/** Create or update the note for a ref; empty text deletes it. */
-export function saveNote(ref, text) {
+/** Create or update the note for a ref; empty text deletes it. `shared` left out keeps the note's setting. */
+export function saveNote(ref, text, shared) {
   const osis = toOsis(ref)
   const now = Date.now()
   const existing = marks.notes.find((n) => n.ref === osis)
@@ -115,8 +115,8 @@ export function saveNote(ref, text) {
   } else {
     delete removed[`n:${osis}`]
     notes = existing
-      ? marks.notes.map((n) => (n.ref === osis ? { ...n, text, updated: now } : n))
-      : [...marks.notes, { id: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, ref: osis, text, created: now, updated: now }]
+      ? marks.notes.map((n) => (n.ref === osis ? { ...n, text, updated: now, shared: shared ?? !!n.shared } : n))
+      : [...marks.notes, { id: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, ref: osis, text, created: now, updated: now, shared: !!shared }]
   }
   commit({ ...marks, notes, removed })
 }
@@ -154,7 +154,7 @@ export function allMarks(m) {
   }
   const items = [
     ...runs.map((r) => ({ kind: 'highlight', ref: toOsis(r), color: r.color })),
-    ...m.notes.map((n) => ({ kind: 'note', ref: n.ref, text: n.text, updated: n.updated, color: m.highlights[verseKeys(parseOsis(n.ref))[0]] ?? null })),
+    ...m.notes.map((n) => ({ kind: 'note', ref: n.ref, text: n.text, updated: n.updated, shared: !!n.shared, color: m.highlights[verseKeys(parseOsis(n.ref))[0]] ?? null })),
   ]
   return items.sort((a, b) => byBibleOrder(a.ref, b.ref) || (a.kind === 'note' ? 1 : -1))
 }
@@ -206,11 +206,11 @@ export function changesSince(since) {
   }
   const notes = marks.notes
     .filter((n) => (n.updated ?? 1) > since)
-    .map((n) => ({ ref: n.ref, body: n.text, created_at: n.created ?? null, updated_at: n.updated ?? 1, deleted: false }))
+    .map((n) => ({ ref: n.ref, body: n.text, created_at: n.created ?? null, updated_at: n.updated ?? 1, deleted: false, visibility: n.shared ? 'friends' : 'private' }))
   for (const [key, t] of Object.entries(marks.removed)) {
     if (t <= since) continue
     if (key.startsWith('h:')) highlights.push({ verse: key.slice(2), color: null, deleted: true, updated_at: t })
-    else notes.push({ ref: key.slice(2), body: '', created_at: null, updated_at: t, deleted: true })
+    else notes.push({ ref: key.slice(2), body: '', created_at: null, updated_at: t, deleted: true, visibility: 'private' })
   }
   return { highlights, notes }
 }
@@ -247,7 +247,7 @@ export function mergeRemote({ highlights: hRows = [], notes: nRows = [] }) {
       if (i >= 0) notes.splice(i, 1)
       removed[`n:${r.ref}`] = r.updated_at
     } else {
-      const note = { id: i >= 0 ? notes[i].id : `${r.updated_at.toString(36)}${r.ref}`, ref: r.ref, text: r.body, created: r.created_at ?? r.updated_at, updated: r.updated_at }
+      const note = { id: i >= 0 ? notes[i].id : `${r.updated_at.toString(36)}${r.ref}`, ref: r.ref, text: r.body, created: r.created_at ?? r.updated_at, updated: r.updated_at, shared: r.visibility === 'friends' }
       if (i >= 0) notes[i] = note
       else notes.push(note)
       delete removed[`n:${r.ref}`]

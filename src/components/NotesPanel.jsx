@@ -87,7 +87,7 @@ export default function NotesPanel({ onOpen }) {
                 onOpen={() => onOpen(parseOsis(m.ref))}
                 highlight={m.color}
                 note={m.kind === 'note' ? m.text : null}
-                meta={<span className="mark-kind">{m.kind === 'note' ? 'Note' : 'Highlight'}</span>}
+                meta={<span className="mark-kind">{m.kind === 'note' ? (m.shared ? 'Note · Friends' : 'Note') : 'Highlight'}</span>}
               />
             ))}
           </ul>

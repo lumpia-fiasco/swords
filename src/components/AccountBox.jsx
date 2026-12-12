@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { accountsEnabled, deleteSyncedData, sendCode, signOut, syncSoon, useAccount, verifyCode } from '../account.js'
+import { accountsEnabled, deleteAccount, sendCode, signOut, syncSoon, useAccount, verifyCode } from '../account.js'
 
 const ago = (t) => {
   if (!t) return 'not yet'
@@ -10,7 +10,7 @@ const ago = (t) => {
 }
 
 // Sign in with an emailed code to sync highlights and notes between devices.
-export default function AccountBox() {
+export default function AccountBox({ title = 'Sync across your devices', sub = 'Sign in with your email to keep your highlights and notes on every device. No password: we email you a sign-in link.' }) {
   const account = useAccount()
   const [step, setStep] = useState('email') // email | code
   const [email, setEmail] = useState('')
@@ -49,10 +49,10 @@ export default function AccountBox() {
         <button
           className="account-link"
           onClick={() => {
-            if (confirm('Delete all highlights and notes from your account? You’ll be signed out. What’s on this device stays, and nothing can be recovered from the account afterward.')) act(deleteSyncedData)
+            if (confirm('Delete your account? Your profile, friends, shared verses, comments and synced highlights and notes are removed for good. What’s saved on this device stays.')) act(deleteAccount)
           }}
         >
-          Delete synced data
+          Delete account
         </button>
         {error && <p className="account-error">{error}</p>}
       </section>
@@ -61,10 +61,8 @@ export default function AccountBox() {
 
   return (
     <section className="account">
-      <p className="account-title">Sync across your devices</p>
-      <p className="account-sub">
-        Sign in with your email to keep your highlights and notes on every device. No password: we email you a sign-in link.
-      </p>
+      <p className="account-title">{title}</p>
+      <p className="account-sub">{sub}</p>
       {step === 'email' ? (
         <form
           className="account-form"
@@ -120,7 +118,7 @@ export default function AccountBox() {
       )}
       {error && <p className="account-error">{error}</p>}
       <p className="account-fine">
-        Your highlights and notes are private to your account. <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
+        Your highlights and notes are private unless you share them. <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
       </p>
     </section>
   )

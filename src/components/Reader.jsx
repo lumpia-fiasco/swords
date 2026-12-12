@@ -10,6 +10,9 @@ import { VERSIONS, useVersion } from '../version.js'
 import { saveLastRead } from '../lastRead.js'
 import { COLORS, useMarks, setHighlight } from '../marks.js'
 import NoteEditor from './NoteEditor.jsx'
+import ShareSheet from './ShareSheet.jsx'
+import { useAccount } from '../account.js'
+import { useMe } from '../social.js'
 
 // Plain text of one verse's HTML pieces (footnote markers and tags removed).
 function verseText(pieces) {
@@ -47,6 +50,12 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
   const marks = useMarks()
   // The ref whose note is open in the editor.
   const [noteRef, setNoteRef] = useState(null)
+  // The ref being posted to friends' feeds, and whether posting is possible (signed in with a profile).
+  const [shareRef, setShareRef] = useState(null)
+  const [shared, setShared] = useState(false)
+  const account = useAccount()
+  const me = useMe()
+  const canShare = account.status === 'signed-in' && !!me.profile
   const { book, chapter } = focus
   const [state, setState] = useState({ status: 'loading', blocks: [] })
   const [hasRefs, setHasRefs] = useState(new Set())
@@ -388,9 +397,21 @@ export default function Reader({ focus, onSelectVerse, onNavigate, onName, onNum
             })}
           </div>
           <button className="selbar-btn" onClick={() => setNoteRef(selectedRef)}>Note</button>
+          {canShare && <button className="selbar-btn" onClick={() => setShareRef(selectedRef)}>{shared ? 'Shared ✓' : 'Share'}</button>}
           <button className="selbar-btn primary" onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
           <button className="selbar-close" onClick={clearSelection} aria-label="Clear selection">✕</button>
         </div>
+      )}
+      {shareRef && (
+        <ShareSheet
+          shareRef={shareRef}
+          onClose={() => setShareRef(null)}
+          onShared={() => {
+            setShareRef(null)
+            setShared(true)
+            setTimeout(() => { setShared(false); clearSelection() }, 1200)
+          }}
+        />
       )}
       {noteRef && <NoteEditor noteRef={noteRef} onClose={() => { setNoteRef(null); if (range) clearSelection() }} />}
     </main>

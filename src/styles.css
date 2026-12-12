@@ -196,6 +196,7 @@ button { cursor: pointer; }
 }
 .tabbar [role='tab']:hover { color: var(--ink); }
 .tabbar [role='tab'].on { color: var(--accent-ink); border-bottom-color: var(--accent); }
+.tab-short { display: none; }
 .tab-dot { position: absolute; top: 10px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 .search { position: relative; flex: 1; max-width: 560px; }
@@ -737,6 +738,80 @@ button { cursor: pointer; }
   .note-sheet { width: 100%; border-radius: 18px 18px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
 }
 
+/* ---------- Friends: profile, feed, comments ---------- */
+.small { font-size: 13px; }
+.linkish { border: 0; background: none; padding: 0; color: var(--accent-ink); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.me-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.me-bar .panel-title { margin: 0; }
+.handle { margin: 2px 0 12px; font-size: 13.5px; color: var(--ink-3); }
+.social-tabs { margin: 0 0 14px; }
+.feed-empty p { margin: 0 0 8px; line-height: 1.55; }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.post-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0 0 6px; font-size: 13px; color: var(--ink-3); }
+.post-author { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); }
+button.post-author:hover { color: var(--accent); }
+.post-body { margin: 0 0 8px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; }
+.post .cards { margin: 0; }
+.comments-toggle { margin-top: 6px; border: 0; background: none; padding: 4px 0; font-size: 13px; font-weight: 500; color: var(--accent-ink); }
+.comments { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); }
+.comment-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.comment-head { display: flex; align-items: baseline; gap: 6px; margin: 0 0 2px; font-size: 12.5px; color: var(--ink-3); }
+.comment-head strong { color: var(--ink); font-size: 13.5px; }
+.comment-body { margin: 0; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-delete { margin-left: auto; border: 0; background: none; padding: 0 2px; font-size: 12px; color: var(--ink-3); }
+.comment-delete:hover { color: var(--jesus); }
+.comment-form { display: flex; align-items: flex-end; gap: 8px; }
+.comment-form textarea,
+.profile-form input,
+.profile-form textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-in);
+  font: inherit;
+  font-size: 16px; /* stops iPhone zooming in on focus */
+  line-height: 1.4;
+  resize: vertical;
+  outline: none;
+}
+.comment-form textarea:focus,
+.profile-form input:focus,
+.profile-form textarea:focus { box-shadow: var(--shadow-2); }
+.comment-form .selbar-btn:disabled,
+.profile-form .selbar-btn:disabled,
+.people .selbar-btn:disabled { opacity: 0.5; }
+.profile-form { display: grid; gap: 12px; }
+.profile-form label { display: grid; gap: 4px; }
+.profile-form label > span { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.profile-form label em { font-style: normal; font-weight: 400; color: var(--ink-3); }
+.profile-form input { height: 40px; }
+.profile-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.at-input { flex: 1; display: flex; align-items: center; min-width: 160px; position: relative; }
+.at-input > span { position: absolute; left: 12px; color: var(--ink-3); pointer-events: none; }
+.at-input input { width: 100%; padding-left: 26px !important; }
+.add-friend { margin-top: 0; }
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.people li { display: flex; align-items: center; gap: 6px; }
+.people li > .who { flex: 1; }
+.person-btn { flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-1); text-align: left; }
+.person-btn:hover { box-shadow: var(--shadow-2); }
+.person-btn .who { flex: 1; }
+.person-go { color: var(--ink-3); font-size: 20px; }
+.who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.who > span:last-child { display: grid; min-width: 0; }
+.who-name { font-weight: 600; font-size: 14.5px; }
+.who-handle { font-size: 12.5px; color: var(--ink-3); }
+.avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 600; }
+.note-share { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; cursor: pointer; }
+.note-share input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--accent); }
+.note-share > span { display: grid; gap: 1px; }
+.note-share > span > span { font-size: 12.5px; color: var(--ink-3); }
+.note-comments { max-height: 34vh; overflow-y: auto; }
+.share-text { min-height: 110px; }
+
 /* ---------- Names ---------- */
 .nm {
   cursor: pointer;
@@ -981,9 +1056,11 @@ button { cursor: pointer; }
   }
   .topbar.searching .suggest { left: 12px; right: 12px; }
   .books-full { display: none; }
-  /* Four tabs fit across a phone; a Search tab, when present, scrolls. */
+  /* Five tabs fit across a phone with a shorter Cross-refs; a Search tab, when present, scrolls. */
   .tabbar { gap: 0; padding: 0 4px; }
   .tabbar [role='tab'] { flex: 1 0 auto; padding: 0 7px; }
+  .tab-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tab-short { display: inline; }
   .books-short { display: inline; }
   /* Phones: the study panel is a sheet that drops down from under the tabs, over the text. */
   .sidebar, .app:not(.panel-open) .sidebar {

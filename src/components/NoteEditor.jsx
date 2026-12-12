@@ -1,18 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { label } from '../ref.js'
 import { noteFor, saveNote } from '../marks.js'
+import { useAccount } from '../account.js'
+import { useMe } from '../social.js'
+import Comments from './Comments.jsx'
 
 // A note on a verse or range. Saves as you type; emptying it deletes the note.
 export default function NoteEditor({ noteRef, onClose }) {
   const existing = noteFor(noteRef)
   const [text, setText] = useState(existing?.text ?? '')
+  const [shared, setShared] = useState(!!existing?.shared)
+  const account = useAccount()
+  const me = useMe().profile
+  // Sharing needs an account with a profile, so friends know who wrote it.
+  const canShare = account.status === 'signed-in' && !!me
   const timer = useRef(0)
   const latest = useRef(text)
   latest.current = text
+  const latestShared = useRef(shared)
+  latestShared.current = shared
 
   const save = () => {
     clearTimeout(timer.current)
-    if (latest.current !== (noteFor(noteRef)?.text ?? '')) saveNote(noteRef, latest.current)
+    const now = noteFor(noteRef)
+    if (latest.current !== (now?.text ?? '') || (latest.current.trim() && latestShared.current !== !!now?.shared)) {
+      saveNote(noteRef, latest.current, latestShared.current)
+    }
   }
   const close = () => {
     save()
@@ -49,8 +62,30 @@ export default function NoteEditor({ noteRef, onClose }) {
             timer.current = setTimeout(save, 500)
           }}
         />
+        {canShare && (
+          <label className="note-share">
+            <input
+              type="checkbox"
+              checked={shared}
+              onChange={(e) => {
+                latestShared.current = e.target.checked
+                setShared(e.target.checked)
+                save()
+              }}
+            />
+            <span>
+              <strong>Friends can see this</strong>
+              <span>It shows in their feed, and they can comment on it.</span>
+            </span>
+          </label>
+        )}
+        {canShare && existing && (existing.shared || shared) && (
+          <div className="note-comments">
+            <Comments noteUser={me.id} noteRef={existing.ref} emptyLabel="Comments" />
+          </div>
+        )}
         <div className="note-foot">
-          <span className="note-hint">Saved on this device as you type</span>
+          <span className="note-hint">{account.status === 'signed-in' ? 'Saved and synced as you type' : 'Saved on this device as you type'}</span>
           {existing && (
             <button className="note-delete" onClick={() => { setText(''); latest.current = ''; save(); onClose() }}>
               Delete note

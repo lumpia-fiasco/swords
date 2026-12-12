@@ -9,6 +9,7 @@ import VerseCard from './VerseCard.jsx'
 import BooksPanel from './BooksPanel.jsx'
 import NotesPanel from './NotesPanel.jsx'
 import PatternsPanel from './PatternsPanel.jsx'
+import FriendsPanel from './FriendsPanel.jsx'
 import { useVersion } from '../version.js'
 import { useSwipeDismiss } from '../useSwipeDismiss.js'
 
@@ -26,6 +27,7 @@ export default function Sidebar({ panel, setPanel, selected, focus, onOpen, onNa
       <div className="panel">
         {panel.tab === 'books' && <BooksPanel focus={focus} onNavigate={onNavigate} />}
         {panel.tab === 'notes' && <NotesPanel onOpen={onOpen} />}
+        {panel.tab === 'friends' && <FriendsPanel onOpen={onOpen} />}
         {panel.tab === 'topics' && (
           <TopicsPanel topicId={panel.topicId} onPick={(id) => setPanel((p) => ({ ...p, topicId: id }))} onOpen={onOpen} />
         )}
