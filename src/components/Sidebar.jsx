@@ -196,7 +196,7 @@ function SearchPanel({ query, onOpen }) {
       )}
       <ul className="cards">
         {results?.slice(0, shown).map((r) => (
-          <VerseCard key={r.ref} osis={r.ref} verses={[{ verse: 0, html: escapeHtml(r.text) }]} onOpen={onOpen} />
+          <VerseCard key={r.ref} osis={r.ref} verses={[{ verse: 0, html: resultHtml(r) }]} onOpen={onOpen} />
         ))}
       </ul>
       {results && results.length > shown && <button className="more" onClick={() => setShown((s) => s + PAGE)}>Show more</button>}
@@ -205,3 +205,14 @@ function SearchPanel({ query, onOpen }) {
 }
 
 const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+
+// A search result's text, with the words of Jesus in red.
+function resultHtml({ text, red = [] }) {
+  let html = ''
+  let at = 0
+  for (const [from, to] of red) {
+    html += `${escapeHtml(text.slice(at, from))}<span class="red">${escapeHtml(text.slice(from, to))}</span>`
+    at = to
+  }
+  return html + escapeHtml(text.slice(at))
+}

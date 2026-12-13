@@ -71,7 +71,7 @@ const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').rep
 function getIndex(version) {
   if (!indexes.has(version)) {
     const p = load(`${PATH[version] ?? PATH.BSB}/search.json`).then((rows) =>
-      rows.map(([ref, text]) => ({ ref, text, folded: ` ${fold(text).replace(/[^a-z0-9']+/g, ' ')} ` })),
+      rows.map(([ref, text, red]) => ({ ref, text, red, folded: ` ${fold(text).replace(/[^a-z0-9']+/g, ' ')} ` })),
     )
     p.catch(() => indexes.delete(version))
     indexes.set(version, p)
@@ -81,7 +81,7 @@ function getIndex(version) {
 
 /**
  * Verses containing every word of the query (whole words), or the exact phrase if it's in
- * quotes. Returns [{ ref, heading, text }] in Bible order.
+ * quotes. Returns [{ ref, heading, text, red }] in Bible order; red is where the words of Jesus are.
  */
 export async function search(query, version = 'BSB') {
   const rows = await getIndex(version)
@@ -89,5 +89,5 @@ export async function search(query, version = 'BSB') {
   const words = fold(query).replace(/["“”]/g, '').replace(/[^a-z0-9']+/g, ' ').trim().split(' ').filter(Boolean)
   if (!words.length) return []
   const needles = phrase ? [` ${words.join(' ')} `] : words.map((w) => ` ${w} `)
-  return rows.filter((r) => needles.every((n) => r.folded.includes(n))).map(({ ref, text }) => ({ ref, heading: null, text }))
+  return rows.filter((r) => needles.every((n) => r.folded.includes(n))).map(({ ref, text, red }) => ({ ref, heading: null, text, red }))
 }

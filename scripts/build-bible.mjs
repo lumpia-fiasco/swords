@@ -3,7 +3,8 @@
 //   npm run bible -- kjv <folder>   King James Version (1769): https://ebible.org/Scriptures/eng-kjv2006_usfm.zip
 // Output:
 //   public/<version>/<Book>.json   { "<chapter>": blocks } in the reader's block format (see src/text.js)
-//   public/<version>/search.json   [["John.3.16", "plain text"], …] for word search in the browser
+//   public/<version>/search.json   [["John.3.16", "plain text", red?], …] for word search in the browser;
+//                                  red, when present, is [[from, to], …]: the words of Jesus
 //
 // Kept: section headings, psalm titles, paragraphs, poetry lines, the words of Jesus (red),
 // footnotes (as hover markers), LORD/GOD in small capitals, and in the KJV the translators'
@@ -100,13 +101,32 @@ function inline(text, state) {
   return pieces
 }
 
-const plain = (html) =>
-  html
+// A verse's plain text for search, plus where the words of Jesus are in it: [text, [[from, to], …]].
+function plain(html) {
+  const marked = html
     .replace(/<sup class="fn"[^>]*>.*?<\/sup>/g, '')
+    .replace(/<span class="sc">([^<]*)<\/span>/g, '$1')
+    .replace(/<span class="red">([\s\S]*?)<\/span>/g, '\u0002$1\u0003')
     .replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/\s+/g, ' ')
     .trim()
+  let text = ''
+  const red = []
+  for (const ch of marked) {
+    if (ch === '\u0002') red.push([text.length, text.length])
+    else if (ch === '\u0003') red[red.length - 1][1] = text.length
+    else text += ch
+  }
+  // Join spans split only by a space (verse pieces joined across paragraphs or lines).
+  const merged = red.filter(([a, b]) => b > a).reduce((out, r) => {
+    const last = out[out.length - 1]
+    if (last && text.slice(last[1], r[0]).trim() === '') last[1] = r[1]
+    else out.push(r)
+    return out
+  }, [])
+  return [text, merged]
+}
 
 // Files are named by book code somewhere in the name (GEN.usfm, 02-GENeng-kjv2006.usfm).
 const files = {}
@@ -189,7 +209,10 @@ CODES.forEach((code, bi) => {
         byVerse.set(s.verse, [...(byVerse.get(s.verse) ?? []), s.html])
       }
     }
-    for (const [v, parts] of [...byVerse].sort((a, b) => a[0] - b[0])) search.push([`${book.id}.${ch}.${v}`, plain(parts.join(' '))])
+    for (const [v, parts] of [...byVerse].sort((a, b) => a[0] - b[0])) {
+      const [text, red] = plain(parts.join(' '))
+      search.push(red.length ? [`${book.id}.${ch}.${v}`, text, red] : [`${book.id}.${ch}.${v}`, text])
+    }
   }
   writeFileSync(new URL(`${book.id}.json`, OUT), JSON.stringify(chapters))
 })
